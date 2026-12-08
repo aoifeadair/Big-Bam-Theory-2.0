@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Messages | X's & O's</title>
+
+    <link rel="stylesheet" href="messages.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav>
+        <h2 class="logo">X's & O's ♡</h2>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact</a>
+            <a href="messages.html" class="active">Messages</a>
+            <a href="login.html">Login</a>
+        </div>
+    </nav>
+
+    <!-- Page Heading -->
+    <header>
+        <p class="subtitle">YOU'VE MADE A CONNECTION</p>
+
+        <h1>Your Messages ♡</h1>
+
+        <p>Less awkward silence. More sparks.</p>
+
+        <div class="tiles">
+            <div class="tile white">X</div>
+            <div class="tile blue">O</div>
+            <div class="tile purple">♡</div>
+            <div class="tile pink">O</div>
+            <div class="tile white">X</div>
+        </div>
+    </header>
+
+    <!-- Messaging System -->
+    <main class="messaging-container">
+
+        <!-- List of Matches -->
+        <aside class="contacts">
+
+            <h2>Your Matches ♡</h2>
+
+            <input type="text" id="search"
+                   placeholder="Search matches..."
+                   aria-label="Search matches">
+
+            <div class="contact-list">
+
+                <button class="person selected"
+                        onclick="openChat('Jamie', this)">
+                    <span class="avatar pink">J</span>
+                    <span>Jamie</span>
+                </button>
+
+                <button class="person"
+                        onclick="openChat('Alex', this)">
+                    <span class="avatar blue">A</span>
+                    <span>Alex</span>
+                </button>
+
+                <button class="person"
+                        onclick="openChat('Taylor', this)">
+                    <span class="avatar purple">T</span>
+                    <span>Taylor</span>
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- Chat Window -->
+        <section class="chat">
+
+            <div class="chat-header">
+
+                <div class="avatar pink" id="chatAvatar">J</div>
+
+                <div>
+                    <h2 id="chatName">Jamie</h2>
+                    <p>It's a match! ♡</p>
+                </div>
+
+            </div>
+
+            <!-- Messages Appear Here -->
+            <div class="chat-messages" id="chatMessages"
+                 aria-live="polite">
+            </div>
+
+            <!-- Message Form -->
+            <form id="messageForm" class="message-form">
+
+                <button type="button" class="emoji-button"
+                        onclick="addHeart()" aria-label="Add heart">
+                    ♡
+                </button>
+
+                <input type="text" id="messageInput"
+                       placeholder="Make your move..."
+                       aria-label="Your message"
+                       maxlength="1000"
+                       required>
+
+                <button type="submit" class="send-button">
+                    Send ➤
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Less swiping. More playing. More sparks.</p>
+        <p>© 2026 X's & O's | ATU Galway</p>
+    </footer>
+
+    <script src="messages.js"></script>
+
+</body>
+</html>

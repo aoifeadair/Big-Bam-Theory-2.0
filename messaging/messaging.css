@@ -1,0 +1,361 @@
+
+/* General Styling */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #FCE5F2;
+    color: #634A91;
+}
+
+/* Navigation */
+
+nav {
+    background-color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 15px 6%;
+}
+
+.logo {
+    font-size: 28px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #634A91;
+    margin: 10px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.nav-links a:hover,
+.nav-links .active {
+    color: #B65C91;
+}
+
+/* Page Heading */
+
+header {
+    text-align: center;
+    padding: 30px 20px;
+}
+
+h1 {
+    font-size: 50px;
+    margin: 15px 0;
+}
+
+.subtitle {
+    letter-spacing: 4px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Decorative Tiles */
+
+.tiles {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.tile {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 18px;
+    font-size: 35px;
+    font-weight: bold;
+    transform: rotate(-8deg);
+    transition: 0.3s;
+}
+
+.tile:nth-child(even) {
+    transform: rotate(8deg);
+}
+
+.tile:hover {
+    transform: rotate(0deg) scale(1.15);
+}
+
+/* Pastel Colours */
+
+.white {
+    background-color: #FFFFFF;
+}
+
+.pink {
+    background-color: #F7B9D7;
+}
+
+.blue {
+    background-color: #BFDDF8;
+}
+
+.purple {
+    background-color: #C9B6F4;
+}
+
+/* Main Messaging Container */
+
+.messaging-container {
+    display: flex;
+    max-width: 1100px;
+    width: 94%;
+    margin: 0 auto 50px;
+    background-color: white;
+    border-radius: 25px;
+    overflow: hidden;
+    min-height: 500px;
+    box-shadow: 0 5px 25px #634A9115;
+}
+
+/* Contacts Sidebar */
+
+.contacts {
+    width: 30%;
+    background-color: #FFFFFF;
+    padding: 20px;
+    border-right: 2px solid #E7DCF9;
+}
+
+.contacts h2 {
+    font-size: 23px;
+}
+
+#search {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #E7DCF9;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+/* Individual Contacts */
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    margin-bottom: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    background-color: white;
+    color: #634A91;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: left;
+}
+
+.person:hover,
+.person.selected {
+    background-color: #FCE5F2;
+}
+
+/* Profile Avatars */
+
+.avatar {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+/* Chat Window */
+
+.chat {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #FCF8FF;
+}
+
+/* Chat Header */
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background-color: #E7DCF9;
+}
+
+.chat-header h2 {
+    margin: 0;
+}
+
+.chat-header p {
+    margin: 5px 0 0;
+    font-size: 13px;
+}
+
+/* Chat Messages */
+
+.chat-messages {
+    height: 350px;
+    flex: 1;
+    max-height: 450px;
+    min-height: 350px;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.message {
+    max-width: 80%;
+    padding: 14px 18px;
+    border-radius: 20px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Received Messages */
+
+.received {
+    align-self: flex-start;
+    background-color: #E7DCF9;
+    border-bottom-left-radius: 5px;
+}
+
+/* Sent Messages */
+
+.sent {
+    align-self: flex-end;
+    background-color: #F7B9D7;
+    border-bottom-right-radius: 5px;
+}
+
+/* Message Time */
+
+.message-time {
+    display: block;
+    font-size: 10px;
+    margin-top: 5px;
+    text-align: right;
+}
+
+/* Message Form */
+
+.message-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background-color: white;
+    border-top: 2px solid #E7DCF9;
+}
+
+#messageInput {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    border: 2px solid #E7DCF9;
+    border-radius: 25px;
+    font-size: 15px;
+    color: #634A91;
+}
+
+#messageInput:focus {
+    outline: none;
+    border-color: #A78AD5;
+}
+
+.send-button {
+    background-color: #C9B6F4;
+    color: #634A91;
+    border: none;
+    border-radius: 25px;
+    padding: 15px 20px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.send-button:hover {
+    background-color: #F7B9D7;
+}
+
+.emoji-button {
+    background-color: #FCE5F2;
+    color: #634A91;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+/* Footer */
+
+footer {
+    background-color: #C9B6F4;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Mobile Styling */
+
+@media (max-width: 650px) {
+
+    h1 {
+        font-size: 35px;
+    }
+
+    .messaging-container {
+        flex-direction: column;
+    }
+
+    .contacts {
+        width: 100%;
+        border-right: none;
+        border-bottom: 2px solid #E7DCF9;
+    }
+
+    .contact-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .person {
+        width: auto;
+        padding: 10px;
+    }
+
+    .tile {
+        width: 45px;
+        height: 45px;
+        font-size: 25px;
+    }
+
+    .tiles {
+        gap: 10px;
+    }
+
+    .send-button {
+        padding: 12px;
+    }
+}
