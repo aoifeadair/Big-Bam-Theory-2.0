@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | X's &amp; O's</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home-page">
+<header class="site-header">
+    <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="homepage.html" aria-current="page">Home</a>
+        <a href="discover.html">Discover</a>
+        <a href="matches.html">My Matches</a>
+        <a href="homepage.html#games">Games</a>
+        <a href="create-profile.html">My Profile</a>
+        <a href="xs&amp;os.html" id="navLogin">Log In</a>
+        <a href="signup.html" id="navSignup">Sign Up</a>
+        <button id="navLogout" type="button" hidden>Log Out</button>
+    </nav>
+</header>
+
+<main>
+    <section class="welcome">
+        <h1>Welcome to X's &amp; O's! 💗</h1>
+        <p>Meet new people, make connections and let the games begin!</p>
+    </section>
+
+    <section class="section" aria-labelledby="discoverHeading">
+        <h2 id="discoverHeading">Discover Your Matches 💕</h2>
+        <p class="demo-note">These are example profiles. To like real students, use Discover.</p>
+        <div class="matches">
+            <article class="profile-card">
+                <div class="profile-image" aria-hidden="true">👩🏻</div>
+                <h3>Alex, 21</h3>
+                <p>Loves music and travelling</p>
+                <button type="button" data-demo-name="Alex">Like ♥</button>
+            </article>
+            <article class="profile-card">
+                <div class="profile-image" aria-hidden="true">👨🏻</div>
+                <h3>Jamie, 22</h3>
+                <p>Gaming and movie lover</p>
+                <button type="button" data-demo-name="Jamie">Like ♥</button>
+            </article>
+            <article class="profile-card">
+                <div class="profile-image" aria-hidden="true">👩🏽</div>
+                <h3>Taylor, 20</h3>
+                <p>Adventure and coffee lover</p>
+                <button type="button" data-demo-name="Taylor">Like ♥</button>
+            </article>
+        </div>
+        <p class="demo-notice" id="demoMessage" role="status" aria-live="polite"></p>
+        <p style="margin-top:22px"><a class="home-link-button" href="discover.html">Discover ATU students ♡</a></p>
+    </section>
+
+    <section class="section" id="games">
+        <div class="games">
+            <h2>Let's Play a Game! 🎮</h2>
+            <div class="game-symbols" aria-hidden="true">X O X O</div>
+            <p class="game-description">Get to know someone through games and conversation challenges.</p>
+            <button type="button" id="gamesButton">Play X's &amp; O's</button>
+            <p class="demo-notice" id="gameMessage" role="status" aria-live="polite"></p>
+        </div>
+    </section>
+</main>
+<footer>© 2026 X's &amp; O's | Find your match, play your game. 💗</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+document.querySelectorAll("[data-demo-name]").forEach(button => {
+    button.addEventListener("click", () => {
+        document.getElementById("demoMessage").textContent =
+            button.dataset.demoName + " is an example profile. Go to Discover to save real Likes. 💗";
+    });
+});
+document.getElementById("gamesButton").addEventListener("click", () => {
+    document.getElementById("gameMessage").textContent = "Games are coming soon! 💕";
+});
+</script>
+</body>
+</html>

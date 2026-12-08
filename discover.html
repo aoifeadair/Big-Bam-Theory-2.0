@@ -3,21 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>X's & O's | Discover</title>
+    <title>Discover | X's &amp; O's</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body class="home-page discover-page">
-    <header class="discover-header">
-        <a class="logo discover-logo" href="homepage.html">X's <span>&amp;</span> O's</a>
-        <nav class="discover-nav" aria-label="Main navigation">
-            <a href="homepage.html">Home</a>
-            <a href="discover.html" aria-current="page">Discover</a>
-            <a href="create-profile.html">My Profile</a>
-            <button type="button" class="discover-logout" id="logoutButton">Log Out</button>
-        </nav>
-    </header>
-
-    <main class="discover-layout">
+<header class="site-header">
+    <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="homepage.html">Home</a>
+        <a href="discover.html" aria-current="page">Discover</a>
+        <a href="matches.html">My Matches</a>
+        <a href="homepage.html#games">Games</a>
+        <a href="create-profile.html">My Profile</a>
+        <a href="xs&amp;os.html" id="navLogin">Log In</a>
+        <a href="signup.html" id="navSignup">Sign Up</a>
+        <button id="navLogout" type="button" hidden>Log Out</button>
+    </nav>
+</header>
+<main class="discover-layout">
         <section class="discover-intro">
             <div class="discover-eyebrow">ATU STUDENTS ONLY <span aria-hidden="true">✦</span></div>
             <h1>Find your next <span>connection.</span></h1>
@@ -58,17 +61,22 @@
                 <p>When other ATU students create their profiles, you'll find them here.</p>
                 <a href="create-profile.html">Edit my profile</a>
             </div>
-            <p class="discover-note">Likes are private. We'll build mutual matching next.</p>
+            <p class="discover-note">A match happens only when you both like each other.</p>
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        const SUPABASE_URL = "https://zkescnnhcszurjakichz.supabase.co";
-        const SUPABASE_KEY = "sb_publishable_-JEBCj3Tl9wcog3N9Pd-zQ__ZZR6j1W";
-        const supabaseClient = window.supabase
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-            : null;
+    <div class="match-dialog" id="matchDialog" role="dialog" aria-modal="true" aria-labelledby="matchTitle" hidden>
+        <div class="match-dialog-card">
+            <div class="match-dialog-hearts" aria-hidden="true">💕</div>
+            <h2 id="matchTitle">It's a Match!</h2>
+            <p id="matchMessage">You both liked each other.</p>
+            <a class="match-dialog-link" href="matches.html">View My Matches</a>
+            <button type="button" class="match-dialog-close" id="closeMatchButton">Keep Discovering</button>
+        </div>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>        const supabaseClient = XOS.client;
 
         const status = document.getElementById("status");
         const card = document.getElementById("profileCard");
@@ -76,7 +84,9 @@
         const countLabel = document.getElementById("profileCount");
         const likeButton = document.getElementById("likeButton");
         const passButton = document.getElementById("passButton");
-        const logoutButton = document.getElementById("logoutButton");
+        const matchDialog = document.getElementById("matchDialog");
+        const matchMessage = document.getElementById("matchMessage");
+        const closeMatchButton = document.getElementById("closeMatchButton");
         let currentUser = null;
         let profiles = [];
         let busy = false;
@@ -215,8 +225,30 @@
 
                 if (error) throw error;
                 profiles.shift();
-                showStatus(decision === "like" ? "Like saved! 💗" : "Profile passed.");
                 displayProfile();
+
+                if (decision === "like") {
+                    showStatus("Like saved! 💗");
+                    try {
+                        const { data: matches, error: matchError } =
+                            await supabaseClient.rpc("get_my_matches");
+                        if (matchError) throw matchError;
+                        const isMatch = (matches || []).some(match =>
+                            match.match_id === profile.id
+                        );
+                        if (isMatch) {
+                            matchMessage.textContent =
+                                `You and ${profile.display_name || "this student"} liked each other!`;
+                            matchDialog.hidden = false;
+                            closeMatchButton.focus();
+                        }
+                    } catch (matchError) {
+                        console.error(matchError);
+                        showStatus("Like saved, but we couldn't check for a mutual match yet.");
+                    }
+                } else {
+                    showStatus("Profile passed.");
+                }
             } catch (error) {
                 console.error(error);
                 showStatus("Couldn't save your choice: " + (error.message || "Try again."));
@@ -227,20 +259,22 @@
             }
         }
 
+        closeMatchButton.addEventListener("click", () => {
+            matchDialog.hidden = true;
+            likeButton.focus();
+        });
+        matchDialog.addEventListener("click", event => {
+            if (event.target === matchDialog) matchDialog.hidden = true;
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !matchDialog.hidden) {
+                matchDialog.hidden = true;
+                likeButton.focus();
+            }
+        });
+
         likeButton.addEventListener("click", () => chooseProfile("like"));
         passButton.addEventListener("click", () => chooseProfile("pass"));
-
-        logoutButton.addEventListener("click", async () => {
-            if (!supabaseClient) return;
-            logoutButton.disabled = true;
-            const { error } = await supabaseClient.auth.signOut();
-            if (error) {
-                showStatus("Couldn't log out: " + error.message);
-                logoutButton.disabled = false;
-                return;
-            }
-            window.location.replace("xs&os.html");
-        });
 
         loadDiscover();
     </script>
