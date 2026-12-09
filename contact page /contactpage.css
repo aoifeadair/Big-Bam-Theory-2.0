@@ -1,0 +1,35 @@
+
+/* Team Contact Cards */
+
+.info-box h2 {
+    font-size: 30px;
+    margin-bottom: 5px;
+}
+
+.info-box h3 {
+    font-size: 17px;
+}
+
+.info-box p {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.info-box .email-button {
+    display: inline-block;
+    background-color: white;
+    color: #634A91;
+    padding: 12px 25px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+.info-box .email-button:hover {
+    background-color: #634A91;
+    color: white;
+    text-decoration: none;
+    transform: scale(1.05);
+}
