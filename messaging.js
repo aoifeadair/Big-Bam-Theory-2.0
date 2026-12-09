@@ -1,714 +1,169 @@
+(() => {
+  const client = window.XOS?.client;
+  const el = (id) => document.getElementById(id);
+  const state = { me: null, matches: [], photoPaths: new Map(), activeId: null, lastView: "", busy: false };
+  let pollTimer = null;
 
-// ========================================
-// XS & OS MESSAGING SYSTEM
-// ========================================
+  function message(text, isError = false) {
+    el("chatStatus").textContent = text;
+    el("chatStatus").style.color = isError ? "#b02a70" : "#796889";
+  }
+  function element(tag, className = "", text = "") {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  }
+  function formatTime(iso) {
+    return new Date(iso).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
 
-// STORAGE
-
-const STORAGE_KEY = "xsos_messaging_v1";
-
-// SAMPLE MATCHES
-
-const defaultChats = [
-    {
-        id: 1,
-        name: "Sophie",
-        online: true,
-        unread: 2,
-        messages: [
-            {
-                text: "Hey! How are you? 💕",
-                sender: "received",
-                time: Date.now() - 3600000
-            },
-            {
-                text: "I'm good, how are you?",
-                sender: "sent",
-                time: Date.now() - 3500000
-            },
-            {
-                text: "Would you like to play a game? 😊",
-                sender: "received",
-                time: Date.now() - 3000000
-            }
-        ]
-    },
-
-    {
-        id: 2,
-        name: "Jack",
-        online: true,
-        unread: 0,
-        messages: [
-            {
-                text: "Hey! Nice to match with you!",
-                sender: "received",
-                time: Date.now() - 7200000
-            },
-            {
-                text: "You too! 😊",
-                sender: "sent",
-                time: Date.now() - 7100000
-            }
-        ]
-    },
-
-    {
-        id: 3,
-        name: "Emily",
-        online: false,
-        unread: 1,
-        messages: [
-            {
-                text: "What music do you listen to?",
-                sender: "received",
-                time: Date.now() - 86400000
-            }
-        ]
-    },
-
-    {
-        id: 4,
-        name: "Daniel",
-        online: true,
-        unread: 0,
-        messages: [
-            {
-                text: "We should get to know each other!",
-                sender: "received",
-                time: Date.now() - 172800000
-            }
-        ]
+  function renderMatchList() {
+    const list = el("chatList");
+    const term = el("searchInput").value.trim().toLowerCase();
+    list.replaceChildren();
+    const matches = state.matches.filter((person) => (person.display_name || "").toLowerCase().includes(term));
+    if (!matches.length) {
+      list.appendChild(element("p", "xos-inline-status", state.matches.length ? "No matching names." : "You have no mutual matches yet."));
+      return;
     }
-];
-
-
-// ========================================
-// LOAD SAVED CONVERSATIONS
-// ========================================
-
-let chats;
-
-try {
-
-    const savedChats = localStorage.getItem(STORAGE_KEY);
-
-    chats = savedChats
-        ? JSON.parse(savedChats)
-        : defaultChats;
-
-    if (!Array.isArray(chats)) {
-        chats = defaultChats;
+    for (const person of matches) {
+      const button = element("button", "chat-item xos-chat-button" + (state.activeId === person.match_id ? " selected" : ""));
+      button.type = "button";
+      const initial = (person.display_name || "S")[0].toUpperCase();
+      const avatar = element("span", "avatar", initial);
+      XOSPhotos.setAvatar(avatar, state.photoPaths.get(person.match_id), initial);
+      const details = element("span", "chat-details");
+      details.append(element("h4", "", person.display_name || "ATU Student"));
+      details.append(element("p", "", person.course || "Your mutual match"));
+      button.append(avatar, details);
+      button.addEventListener("click", () => openChat(person.match_id));
+      list.appendChild(button);
     }
+  }
 
-} catch (error) {
+  function renderMessages(rows) {
+    const list = el("messages");
+    const serialized = JSON.stringify(rows.map((item) => [item.id, item.body]));
+    if (serialized === state.lastView) return;
+    const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
+    state.lastView = serialized;
+    list.replaceChildren();
+    if (!rows.length) {
+      list.appendChild(element("p", "xos-start-message", "You've matched! Send the first message 💗"));
+      return;
+    }
+    for (const item of rows) {
+      const mine = item.sender_id === state.me.id;
+      const container = element("div", "message " + (mine ? "sent" : "received"));
+      container.appendChild(element("div", "message-bubble", item.body));
+      container.appendChild(element("span", "message-time", formatTime(item.created_at)));
+      list.appendChild(container);
+    }
+    if (nearBottom || rows.length < 10) list.scrollTop = list.scrollHeight;
+  }
 
-    chats = defaultChats;
-
-}
-
-let activeChatId = null;
-
-let currentFilter = "all";
-
-
-// ========================================
-// PAGE ELEMENTS
-// ========================================
-
-const chatList = document.getElementById("chatList");
-
-const messages = document.getElementById("messages");
-
-const searchInput = document.getElementById("searchInput");
-
-const messageInput = document.getElementById("messageInput");
-
-const sendButton = document.getElementById("sendButton");
-
-const activeChat = document.getElementById("activeChat");
-
-const emptyChat = document.getElementById("emptyChat");
-
-const headerName = document.getElementById("headerName");
-
-const headerAvatar = document.getElementById("headerAvatar");
-
-const headerStatus = document.getElementById("headerStatus");
-
-const messagingContainer = document.querySelector(
-    ".messaging-container"
-);
-
-
-// ========================================
-// SAVE CONVERSATIONS
-// ========================================
-
-function saveChats() {
-
+  async function fetchMessages() {
+    if (!state.activeId || state.busy) return;
+    const otherId = state.activeId;
     try {
-
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(chats)
-        );
-
+      const { data, error } = await client.from("match_messages")
+        .select("id,sender_id,recipient_id,body,created_at")
+        .or(`and(sender_id.eq.${state.me.id},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${state.me.id})`)
+        .order("created_at", { ascending: false }).limit(150);
+      if (error) throw error;
+      if (otherId === state.activeId) {
+        renderMessages((data || []).reverse());
+        if (el("chatStatus").dataset.error === "yes") {
+          message("");
+          delete el("chatStatus").dataset.error;
+        }
+      }
     } catch (error) {
-
-        alert("Unable to save messages in this browser.");
-
+      if (otherId === state.activeId) {
+        el("chatStatus").dataset.error = "yes";
+        message("Couldn't load messages: " + error.message + ". Check that match_chat_game_setup.sql was run.", true);
+      }
     }
+  }
 
-}
+  function openChat(id) {
+    const person = state.matches.find((p) => p.match_id === id);
+    if (!person) return;
+    state.activeId = id;
+    document.querySelector(".messaging-container").classList.add("chat-open");
+    state.lastView = "";
+    el("emptyChat").classList.add("hidden");
+    el("activeChat").classList.remove("hidden");
+    XOSPhotos.setAvatar(el("headerAvatar"), state.photoPaths.get(id),
+      (person.display_name || "S")[0].toUpperCase());
+    el("headerName").textContent = person.display_name || "ATU Student";
+    el("playWithMatch").href = "tic-tac-toe.html?match=" + encodeURIComponent(id);
+    message("");
+    renderMatchList();
+    const url = new URL(window.location.href);
+    url.searchParams.set("match", id);
+    window.history.replaceState(null, "", url);
+    fetchMessages();
+    el("messageInput").focus();
+  }
 
-
-// ========================================
-// FORMAT TIME
-// ========================================
-
-function formatTime(timestamp) {
-
-    return new Date(timestamp).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-    });
-
-}
-
-
-// ========================================
-// GET LAST MESSAGE
-// ========================================
-
-function getLastMessage(chat) {
-
-    if (!chat.messages.length) {
-
-        return "Start a conversation 💕";
-
+  async function sendMessage(event) {
+    event.preventDefault();
+    const input = el("messageInput");
+    const text = input.value.trim();
+    if (!text || !state.activeId || state.busy) return;
+    state.busy = true;
+    el("sendButton").disabled = true;
+    message("Sending...");
+    try {
+      const { error } = await client.from("match_messages").insert({
+        sender_id: state.me.id,
+        recipient_id: state.activeId,
+        body: text
+      });
+      if (error) throw error;
+      input.value = "";
+      message("");
+    } catch (error) {
+      message("Couldn't send: " + error.message, true);
+    } finally {
+      state.busy = false;
+      el("sendButton").disabled = false;
+      await fetchMessages();
     }
+  }
 
-    return chat.messages[chat.messages.length - 1].text;
-
-}
-
-
-// ========================================
-// DISPLAY CHAT LIST
-// ========================================
-
-function renderChatList() {
-
-    chatList.innerHTML = "";
-
-    const searchTerm = searchInput.value.toLowerCase();
-
-    let filteredChats = chats.filter(chat => {
-
-        return chat.name.toLowerCase().includes(searchTerm);
-
-    });
-
-
-    // UNREAD FILTER
-
-    if (currentFilter === "unread") {
-
-        filteredChats = filteredChats.filter(chat => {
-
-            return chat.unread > 0;
-
-        });
-
+  async function init() {
+    if (!client) {
+      el("matchLoading").textContent = "Couldn't load Supabase. Check your internet connection.";
+      return;
     }
-
-
-    // SORT BY MOST RECENT MESSAGE
-
-    filteredChats.sort((a, b) => {
-
-        const timeA = a.messages.length
-            ? a.messages[a.messages.length - 1].time
-            : 0;
-
-        const timeB = b.messages.length
-            ? b.messages[b.messages.length - 1].time
-            : 0;
-
-        return timeB - timeA;
-
+    el("messageForm").addEventListener("submit", sendMessage);
+    el("backToChats").addEventListener("click", () => {
+      document.querySelector(".messaging-container").classList.remove("chat-open");
     });
-
-
-    // EMPTY SEARCH RESULTS
-
-    if (filteredChats.length === 0) {
-
-        chatList.innerHTML = `
-            <p style="
-                padding:20px;
-                color:#999;
-                text-align:center;
-            ">
-                No conversations found 💌
-            </p>
-        `;
-
-        return;
-
+    el("searchInput").addEventListener("input", renderMatchList);
+    try {
+      state.me = await XOS.requireUser({ profile: true });
+      if (!state.me) return;
+      const { data, error } = await client.rpc("get_my_matches");
+      if (error) throw error;
+      state.matches = data || [];
+      try { state.photoPaths = await XOSPhotos.avatarPaths(state.matches.map(person => person.match_id)); }
+      catch (photoError) { console.warn("Photo lookup:", photoError.message); }
+      el("matchLoading").textContent = state.matches.length
+        ? `${state.matches.length} mutual match${state.matches.length === 1 ? "" : "es"}`
+        : "No matches yet. Visit Discover to meet students.";
+      renderMatchList();
+      const selected = new URLSearchParams(location.search).get("match");
+      if (selected && state.matches.some((p) => p.match_id === selected)) openChat(selected);
+      else if (state.matches.length === 1) openChat(state.matches[0].match_id);
+      pollTimer = setInterval(() => { if (!document.hidden) fetchMessages(); }, 2500);
+    } catch (error) {
+      el("matchLoading").textContent = "Couldn't load matches: " + error.message;
     }
-
-
-    // CREATE CHAT ITEMS
-
-    filteredChats.forEach(chat => {
-
-        const lastMessage = getLastMessage(chat);
-
-        const lastTime = chat.messages.length
-            ? formatTime(
-                chat.messages[chat.messages.length - 1].time
-            )
-            : "";
-
-
-        const item = document.createElement("div");
-
-        item.className = "chat-item";
-
-
-        if (chat.id === activeChatId) {
-
-            item.classList.add("selected");
-
-        }
-
-
-        // BUILD CHAT ITEM
-
-        const avatar = document.createElement("div");
-
-        avatar.className = "avatar";
-
-        avatar.textContent = chat.name.charAt(0).toUpperCase();
-
-
-        const details = document.createElement("div");
-
-        details.className = "chat-details";
-
-
-        const name = document.createElement("h4");
-
-        name.textContent = chat.name;
-
-
-        const preview = document.createElement("p");
-
-        preview.textContent = lastMessage;
-
-
-        details.appendChild(name);
-
-        details.appendChild(preview);
-
-
-        const meta = document.createElement("div");
-
-        meta.className = "chat-meta";
-
-
-        const time = document.createElement("span");
-
-        time.className = "chat-time";
-
-        time.textContent = lastTime;
-
-        meta.appendChild(time);
-
-
-        if (chat.unread > 0) {
-
-            const unread = document.createElement("span");
-
-            unread.className = "unread";
-
-            unread.textContent = chat.unread;
-
-            meta.appendChild(unread);
-
-        }
-
-
-        item.appendChild(avatar);
-
-        item.appendChild(details);
-
-        item.appendChild(meta);
-
-
-        item.addEventListener("click", () => {
-
-            openChat(chat.id);
-
-        });
-
-
-        chatList.appendChild(item);
-
-    });
-
-}
-
-
-// ========================================
-// OPEN CONVERSATION
-// ========================================
-
-function openChat(id) {
-
-    const chat = chats.find(c => c.id === id);
-
-    if (!chat) return;
-
-
-    activeChatId = id;
-
-    chat.unread = 0;
-
-    saveChats();
-
-
-    // SHOW CHAT WINDOW
-
-    emptyChat.classList.add("hidden");
-
-    activeChat.classList.remove("hidden");
-
-    messagingContainer.classList.add("chat-open");
-
-
-    // UPDATE CHAT HEADER
-
-    headerName.textContent = chat.name;
-
-    headerAvatar.textContent =
-        chat.name.charAt(0).toUpperCase();
-
-    headerStatus.textContent = chat.online
-        ? "● Online"
-        : "Offline";
-
-
-    renderMessages();
-
-    renderChatList();
-
-}
-
-
-// ========================================
-// DISPLAY MESSAGES
-// ========================================
-
-function renderMessages() {
-
-    const chat = chats.find(c => c.id === activeChatId);
-
-    if (!chat) return;
-
-
-    messages.innerHTML = "";
-
-
-    // DATE LABEL
-
-    const dateLabel = document.createElement("div");
-
-    dateLabel.className = "date-label";
-
-    dateLabel.textContent =
-        "Your conversation with " + chat.name;
-
-    messages.appendChild(dateLabel);
-
-
-    // DISPLAY EACH MESSAGE
-
-    chat.messages.forEach(message => {
-
-        const messageElement = document.createElement("div");
-
-        messageElement.className =
-            "message " + message.sender;
-
-
-        const bubble = document.createElement("div");
-
-        bubble.className = "message-bubble";
-
-        bubble.textContent = message.text;
-
-
-        const time = document.createElement("span");
-
-        time.className = "message-time";
-
-        time.textContent = formatTime(message.time);
-
-
-        messageElement.appendChild(bubble);
-
-        messageElement.appendChild(time);
-
-        messages.appendChild(messageElement);
-
-    });
-
-
-    // SCROLL TO LATEST MESSAGE
-
-    messages.scrollTop = messages.scrollHeight;
-
-}
-
-
-// ========================================
-// SEND MESSAGE
-// ========================================
-
-function sendMessage() {
-
-    const text = messageInput.value.trim();
-
-
-    // CHECK MESSAGE IS NOT EMPTY
-
-    if (!text) return;
-
-    if (!activeChatId) return;
-
-
-    const chat = chats.find(c => c.id === activeChatId);
-
-    if (!chat) return;
-
-
-    // CREATE MESSAGE
-
-    const newMessage = {
-
-        text: text,
-
-        sender: "sent",
-
-        time: Date.now()
-
-    };
-
-
-    // ADD MESSAGE TO CONVERSATION
-
-    chat.messages.push(newMessage);
-
-
-    // CLEAR INPUT
-
-    messageInput.value = "";
-
-
-    // SAVE AND UPDATE
-
-    saveChats();
-
-    renderMessages();
-
-    renderChatList();
-
-}
-
-
-// ========================================
-// SEND BUTTON
-// ========================================
-
-sendButton.addEventListener("click", sendMessage);
-
-
-// ========================================
-// SEND MESSAGE USING ENTER
-// ========================================
-
-messageInput.addEventListener("keydown", function(event) {
-
-    if (
-        event.key === "Enter" &&
-        !event.shiftKey
-    ) {
-
-        event.preventDefault();
-
-        sendMessage();
-
-    }
-
-});
-
-
-// ========================================
-// SEARCH CONVERSATIONS
-// ========================================
-
-searchInput.addEventListener("input", function() {
-
-    renderChatList();
-
-});
-
-
-// ========================================
-// FILTER CONVERSATIONS
-// ========================================
-
-document.querySelectorAll(".filter").forEach(button => {
-
-    button.addEventListener("click", function() {
-
-
-        // REMOVE PREVIOUS ACTIVE CLASS
-
-        document.querySelectorAll(".filter").forEach(btn => {
-
-            btn.classList.remove("active");
-
-        });
-
-
-        // ADD ACTIVE CLASS
-
-        button.classList.add("active");
-
-
-        // CHANGE FILTER
-
-        currentFilter = button.dataset.filter;
-
-
-        renderChatList();
-
-    });
-
-});
-
-
-// ========================================
-// DELETE CONVERSATION
-// ========================================
-
-document.getElementById("deleteChat").addEventListener(
-    "click",
-    function() {
-
-        if (!activeChatId) return;
-
-
-        const chat = chats.find(c => c.id === activeChatId);
-
-        if (!chat) return;
-
-
-        const confirmed = confirm(
-            "Are you sure you want to delete your conversation with " +
-            chat.name + "?"
-        );
-
-
-        if (!confirmed) return;
-
-
-        // REMOVE CONVERSATION
-
-        chats = chats.filter(c => c.id !== activeChatId);
-
-
-        activeChatId = null;
-
-
-        // SAVE CHANGES
-
-        saveChats();
-
-
-        // RETURN TO EMPTY SCREEN
-
-        activeChat.classList.add("hidden");
-
-        emptyChat.classList.remove("hidden");
-
-        messagingContainer.classList.remove("chat-open");
-
-
-        renderChatList();
-
-    }
-);
-
-
-// ========================================
-// EMOJI PICKER
-// ========================================
-
-const emojiButton = document.getElementById("emojiButton");
-
-const emojiPicker = document.getElementById("emojiPicker");
-
-
-emojiButton.addEventListener("click", function() {
-
-    emojiPicker.classList.toggle("hidden");
-
-});
-
-
-// ADD SELECTED EMOJI
-
-emojiPicker.querySelectorAll("button").forEach(button => {
-
-    button.addEventListener("click", function() {
-
-        messageInput.value += button.textContent;
-
-        messageInput.focus();
-
-        emojiPicker.classList.add("hidden");
-
-    });
-
-});
-
-
-// CLOSE EMOJI PICKER WHEN CLICKING ELSEWHERE
-
-document.addEventListener("click", function(event) {
-
-    if (
-        !emojiPicker.contains(event.target) &&
-        event.target !== emojiButton
-    ) {
-
-        emojiPicker.classList.add("hidden");
-
-    }
-
-});
-
-
-// ========================================
-// START MESSAGING SYSTEM
-// ========================================
-
-renderChatList();
-
-console.log("XS & OS Messaging System Loaded Successfully!");
-
+  }
+  window.addEventListener("beforeunload", () => { if (pollTimer) clearInterval(pollTimer); });
+  init();
+})();

@@ -1,0 +1,50 @@
+/* X's & O's extension: mutual-match messages, private photos and Tic Tac Toe. */
+.xos-avatar-img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.xos-photo-preview { width:128px; height:128px; display:grid; place-items:center; overflow:hidden; border:5px solid #fff; border-radius:50%; margin:0 auto 20px; font-size:55px; background:linear-gradient(145deg,#fbd0e5,#d9bcff); box-shadow:0 10px 24px #dca4d233; }
+.xos-discover-avatar { width:150px; height:150px; overflow:hidden; display:grid; place-items:center; border-radius:50%; border:5px solid #ffffff99; font-size:64px; font-weight:800; color:#904a92; background:#ffffff66; }
+.match-avatar, .avatar, #headerAvatar { overflow:hidden; flex-shrink:0; }
+.xos-match-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:17px; }
+.xos-primary-link,.xos-secondary-link { display:inline-flex; align-items:center; justify-content:center; padding:11px 16px; border-radius:22px; text-decoration:none; font-size:14px; font-weight:700; }
+.xos-primary-link { background:#e5529f; color:white !important; }
+.xos-primary-link:hover { background:#c63e87; }
+.xos-secondary-link { background:#f6eafa; color:#88549b !important; border:1px solid #ead2f5; }
+.xos-secondary-link:hover { background:#eadcf5; }
+.xos-role-label { color:#9856a2; font-size:13px; font-weight:700; margin-top:10px; }
+.xos-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.xos-chat-button { display:flex; width:100%; border:0; background:transparent; color:inherit; font:inherit; text-align:left; }
+.xos-chat-button:focus-visible { outline:3px solid #9a6fe0; }
+.xos-inline-status { margin:12px; color:#827083; font-size:13px; }
+.xos-start-message { text-align:center; color:#a66a9a; margin:auto; padding:25px; }
+.xos-chat-status { color:#ba4079; min-height:20px; text-align:center; margin:4px 12px; font-size:12px; }
+.xos-find-matches { display:block; padding:14px; text-align:center; color:#a24a93; font-size:13px; }
+.xos-game-layout { min-height:calc(100vh - 100px); padding:45px 16px; background:linear-gradient(140deg,#ffe4f2,#e3d8fb,#e0efff); display:flex; justify-content:center; align-items:flex-start; }
+.xos-game-card { width:min(100%,560px); padding:30px 34px 34px; border-radius:30px; background:white; box-shadow:0 20px 60px #7f478d22; text-align:center; }
+.xos-game-eyebrow { color:#a56aba; font-size:12px; font-weight:800; letter-spacing:2px; }
+.xos-game-card h1 { font-size:clamp(28px,5vw,41px); color:#57335f; margin:12px 0; }
+.xos-game-card h1 span { color:#e855a2; }
+.xos-game-description { color:#886f89; line-height:1.55; margin:10px auto 24px; max-width:400px; }
+.xos-game-label { display:block; text-align:left; color:#66426c; font-weight:bold; margin:16px 0 7px; }
+.xos-game-select { width:100%; border-radius:13px; padding:13px 15px; border:2px solid #eedaf3; background:#fffbfe; color:#603968; font-size:16px; }
+.xos-game-status { min-height:22px; color:#826c8c; font-size:13px; padding:10px; }
+.xos-game-status.xos-error { color:#ac245a; }
+.xos-game-roles { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 13px; }
+.xos-game-roles>div { display:flex; flex-direction:column; gap:4px; background:#fff4fb; padding:13px; border-radius:14px; min-width:0; }
+.xos-game-roles>div:nth-child(2) { background:#f3ecff; }
+.xos-game-roles small { color:#91759a; font-weight:700; }
+.xos-game-roles strong { color:#6b4773; overflow-wrap:anywhere; }
+.xos-game-roles span { font-size:22px; color:#d94b96; font-weight:900; }
+.xos-my-role { color:#9a4f91; font-weight:bold; }
+.xos-turn-status { min-height:23px; color:#654072; font-weight:800; }
+.xos-board { width:min(100%,345px); aspect-ratio:1; margin:22px auto 14px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:8px; }
+.xos-board button { border:2px solid #efcae4; border-radius:15px; background:#fff3fb; font-weight:900; font-size:clamp(36px,8vw,60px); color:#db579a; cursor:pointer; }
+.xos-board button.xos-cell-o { color:#9768ce; background:#f5edff; }
+.xos-board button:disabled { cursor:default; }
+.xos-board button:focus-visible { outline:4px solid #9768ce; outline-offset:2px; }
+.xos-board button:not(:disabled):hover { background:#ffe0ef; transform:scale(1.02); }
+.xos-round { color:#95749c; font-size:13px; }
+.xos-rematch-btn { border:0; padding:12px 20px; border-radius:15px; background:#d94f9d; color:#fff; font-size:16px; cursor:pointer; font-weight:800; }
+.xos-game-chat,.xos-game-back { display:block; margin-top:22px; font-weight:700; color:#a45eaf; }
+@media (max-width:640px) { .xos-game-card { padding:24px 18px; } .xos-board { gap:6px; } .xos-game-layout { padding:24px 10px; } }
+
+.xos-mobile-back { display:none; border:0; border-radius:12px; background:#fff0fa; color:#9e4b93; font-size:25px; padding:4px 11px; cursor:pointer; }
+@media (max-width:767px) { .xos-mobile-back { display:inline-flex; margin-right:5px; } .chat-header .person-info { flex:1; min-width:0; } .chat-header .person-info h3 { max-width:110px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
