@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | X's &amp; O's</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="home-page">
+
+<header class="site-header">
+  <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
+  <nav class="site-nav" aria-label="Main navigation">
+      <a href="homepage.html" aria-current="page">Home</a>
+      <a href="discover.html">Discover</a>
+      <a href="matches.html">My Matches</a>
+      <a href="messaging.html">Messages</a>
+      <a href="tic-tac-toe.html">Games</a>
+      <a href="create-profile.html">My Profile</a>
+      <a href="about.html">About Us</a>
+      <a href="contactpage.html">Contact</a>
+      <a href="xs&amp;os.html" id="navLogin">Log In</a>
+      <a href="signup.html" id="navSignup">Sign Up</a>
+      <button id="navLogout" type="button" hidden>Log Out</button>
+  </nav>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h1>Welcome to X's &amp; O's! 💗</h1>
+        <p>Meet new people, make connections and let the games begin!</p>
+    </section>
+
+    <section class="section">
+        <h2>Meet ATU Students 💕</h2>
+
+        <p id="homeProfileStatus" class="demo-note">
+            Checking for student profiles...
+        </p>
+
+        <div class="matches" id="homeProfileList"></div>
+
+        <p style="margin-top:22px">
+            <a class="home-link-button" href="discover.html">
+                Go to Discover ♡
+            </a>
+        </p>
+
+        <div class="invite-panel">
+            <strong>Want more students to join?</strong>
+
+            <p>
+                Share the app with ATU students aged 18 or over.
+                They can sign up, verify their emails and create profiles.
+            </p>
+
+            <button type="button"
+                    id="shareAppHome"
+                    class="secondary-button">
+                Copy the app link ♡
+            </button>
+
+            <p id="shareFeedbackHome" class="share-feedback"></p>
+        </div>
+    </section>
+
+    <section class="section" id="games">
+
+        <div class="games">
+
+            <h2>Let's Play a Game! 🎮</h2>
+
+            <div class="game-symbols">
+                X O X O
+            </div>
+
+            <p class="game-description">
+                Get to know someone through games
+                and conversation challenges.
+            </p>
+
+            <button
+                type="button"
+                id="gamesButton"
+                onclick="window.location.href='tic-tac-toe.html'">
+                Play X's &amp; O's
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 X's &amp; O's | Find your match, play your game. 💗
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+
+<script>
+const homeStatus = document.getElementById("homeProfileStatus");
+const homeList = document.getElementById("homeProfileList");
+
+async function showRealStudents() {
+    if (!window.XOS || !XOS.client) {
+        homeStatus.textContent = "Couldn't connect to Supabase.";
+        return;
+    }
+
+    try {
+        const { data: authData, error: authError } =
+            await XOS.client.auth.getUser();
+
+        if (authError || !authData?.user ||
+            !XOS.studentEmail(authData.user.email)) {
+            homeStatus.textContent =
+                "Log in with your ATU student account to see profiles.";
+            return;
+        }
+
+        const { data, error } = await XOS.client
+            .from("student_profiles")
+            .select("id,display_name,age,course,interests,bio")
+            .neq("id", authData.user.id)
+            .eq("is_visible", true)
+            .gte("age", 18)
+            .limit(3);
+
+        if (error) throw error;
+
+        homeList.replaceChildren();
+
+        if (!data || data.length === 0) {
+            homeStatus.textContent =
+                "No other profiles yet. Invite another ATU student!";
+            return;
+        }
+
+        homeStatus.textContent =
+            "Here are some student profiles. Open Discover to Like or Pass.";
+
+        for (const student of data) {
+            const card = document.createElement("article");
+            card.className = "profile-card";
+
+            const image = document.createElement("div");
+            image.className = "profile-image";
+            image.textContent =
+                (student.display_name || "S").charAt(0).toUpperCase();
+
+            const name = document.createElement("h3");
+            name.textContent =
+                `${student.display_name || "Student"}, ${student.age}`;
+
+            const course = document.createElement("p");
+            course.textContent = student.course || "ATU Student";
+
+            const link = document.createElement("a");
+            link.className = "preview-link";
+            link.href = "discover.html";
+            link.textContent = "Discover students ♡";
+
+            card.append(image, name, course, link);
+            homeList.append(card);
+        }
+
+    } catch (error) {
+        console.error(error);
+        homeStatus.textContent =
+            (error.message && /is_visible|column/i.test(error.message)
+                 ? "Profile visibility is not configured in Supabase yet. See the included README."
+                 : "Couldn't load profiles: " + error.message);
+    }
+}
+
+document.getElementById("shareAppHome")
+    .addEventListener("click", () => {
+        if (window.XOS) {
+            XOS.copyShareLink("shareFeedbackHome");
+        }
+    });
+
+showRealStudents();
+</script>
+
+</body>
+</html>

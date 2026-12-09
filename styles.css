@@ -1036,3 +1036,22 @@ body .site-header,
     .site-header .site-nav { justify-content: center; }
     .auth-layout { min-height: calc(100vh - 130px); }
 }
+
+
+/* Shared navigation across all pages */
+.site-header .site-nav { flex-wrap: wrap; gap: 10px 15px; }
+.site-header .site-nav a, .site-header .site-nav button { font-size: 12.5px; }
+.site-header .site-nav a:focus-visible, .site-header .site-nav button:focus-visible {
+    outline: 2px solid #9163d9; outline-offset: 4px; border-radius: 2px;
+}
+.invite-panel { margin-top: 24px; padding: 22px; background: #fff; border: 1px solid #f1dce9; border-radius: 16px; }
+.invite-panel p { margin: 10px 0; color: #806b7e; line-height: 1.5; }
+.secondary-button { padding: 11px 20px; border: 1px solid #c38add; background: #f7eafd; color: #714a87; border-radius: 14px; cursor: pointer; }
+.share-feedback { min-height: 20px; }
+.preview-link { display: inline-block; padding: 10px 16px; color: #b74997; font-weight: 700; }
+@media (max-width: 700px) { .site-header .site-nav { justify-content: center; gap: 10px 12px; } }
+
+.profile-visibility { margin: 15px 0 20px; padding: 14px; border-radius: 12px; background: #fff3fa; border: 1px solid #f1dce9; }
+.profile-visibility .visibility-option { display:flex; align-items:center; gap: 12px; color: #714a87; font-weight: 700; }
+.profile-visibility .visibility-option input { width: 20px; height: 20px; flex: 0 0 20px; margin: 0; accent-color: #e754a6; }
+.profile-visibility .hint { margin-top: 9px; }
