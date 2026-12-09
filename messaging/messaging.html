@@ -5,128 +5,188 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Messages | X's & O's</title>
+    <title>XS & OS | Messages</title>
 
-    <link rel="stylesheet" href="messages.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- Navigation Bar -->
-    <nav>
-        <h2 class="logo">X's & O's ♡</h2>
+<!-- NAVIGATION BAR -->
+<header class="topbar">
 
-        <div class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="about.html">About Us</a>
-            <a href="contact.html">Contact</a>
-            <a href="messages.html" class="active">Messages</a>
-            <a href="login.html">Login</a>
-        </div>
+    <div class="logo">XS <span>&</span> OS</div>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">Discover</a>
+        <a href="#">Games</a>
+        <a href="#" class="active">Messages</a>
+        <a href="#">Profile</a>
     </nav>
 
-    <!-- Page Heading -->
-    <header>
-        <p class="subtitle">YOU'VE MADE A CONNECTION</p>
+    <div class="user-icon">A</div>
 
-        <h1>Your Messages ♡</h1>
+</header>
 
-        <p>Less awkward silence. More sparks.</p>
 
-        <div class="tiles">
-            <div class="tile white">X</div>
-            <div class="tile blue">O</div>
-            <div class="tile purple">♡</div>
-            <div class="tile pink">O</div>
-            <div class="tile white">X</div>
-        </div>
-    </header>
+<!-- MAIN MESSAGING AREA -->
+<main class="messaging-container">
 
-    <!-- Messaging System -->
-    <main class="messaging-container">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
 
-        <!-- List of Matches -->
-        <aside class="contacts">
-
-            <h2>Your Matches ♡</h2>
-
-            <input type="text" id="search"
-                   placeholder="Search matches..."
-                   aria-label="Search matches">
-
-            <div class="contact-list">
-
-                <button class="person selected"
-                        onclick="openChat('Jamie', this)">
-                    <span class="avatar pink">J</span>
-                    <span>Jamie</span>
-                </button>
-
-                <button class="person"
-                        onclick="openChat('Alex', this)">
-                    <span class="avatar blue">A</span>
-                    <span>Alex</span>
-                </button>
-
-                <button class="person"
-                        onclick="openChat('Taylor', this)">
-                    <span class="avatar purple">T</span>
-                    <span>Taylor</span>
-                </button>
-
+        <div class="sidebar-heading">
+            <div>
+                <h2>Messages</h2>
+                <p>Your connections, your conversations 💕</p>
             </div>
 
-        </aside>
+            <span class="heart">♥</span>
+        </div>
 
-        <!-- Chat Window -->
-        <section class="chat">
+        <!-- SEARCH -->
+        <input
+            type="text"
+            id="searchInput"
+            class="search"
+            placeholder="Search conversations..."
+        >
 
+        <!-- FILTERS -->
+        <div class="filter-tabs">
+
+            <button class="filter active" data-filter="all">
+                All
+            </button>
+
+            <button class="filter" data-filter="unread">
+                Unread
+            </button>
+
+        </div>
+
+        <!-- CHAT LIST -->
+        <div id="chatList" class="chat-list"></div>
+
+    </aside>
+
+
+    <!-- RIGHT CHAT AREA -->
+    <section class="chat-area">
+
+        <!-- EMPTY CHAT SCREEN -->
+        <div id="emptyChat" class="empty-chat">
+
+            <div class="empty-icon">💌</div>
+
+            <h2>Love starts with a message</h2>
+
+            <p>
+                Select one of your matches to start chatting!
+            </p>
+
+        </div>
+
+
+        <!-- ACTIVE CONVERSATION -->
+        <div id="activeChat" class="active-chat hidden">
+
+            <!-- CHAT HEADER -->
             <div class="chat-header">
 
-                <div class="avatar pink" id="chatAvatar">J</div>
+                <div class="person-info">
 
-                <div>
-                    <h2 id="chatName">Jamie</h2>
-                    <p>It's a match! ♡</p>
+                    <div class="avatar" id="headerAvatar"></div>
+
+                    <div>
+                        <h3 id="headerName"></h3>
+                        <p id="headerStatus"></p>
+                    </div>
+
+                </div>
+
+                <div class="chat-actions">
+
+                    <button id="deleteChat" title="Delete conversation">
+                        🗑️
+                    </button>
+
                 </div>
 
             </div>
 
-            <!-- Messages Appear Here -->
-            <div class="chat-messages" id="chatMessages"
-                 aria-live="polite">
+
+            <!-- MESSAGE DISPLAY -->
+            <div id="messages" class="messages"></div>
+
+
+            <!-- MESSAGE INPUT -->
+            <div class="message-footer">
+
+                <div class="input-area">
+
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Write a message..."
+                        maxlength="1000"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="emojiButton"
+                        title="Add emoji"
+                        type="button"
+                    >
+                        😊
+                    </button>
+
+                    <button
+                        id="sendButton"
+                        class="send-button"
+                        type="button"
+                    >
+                        Send ➤
+                    </button>
+
+                </div>
+
+
+                <!-- EMOJI PICKER -->
+                <div class="emoji-picker hidden" id="emojiPicker">
+
+                    <button type="button">❤️</button>
+                    <button type="button">😍</button>
+                    <button type="button">😂</button>
+                    <button type="button">😘</button>
+                    <button type="button">🥰</button>
+                    <button type="button">💕</button>
+                    <button type="button">😊</button>
+                    <button type="button">🔥</button>
+
+                </div>
+
             </div>
 
-            <!-- Message Form -->
-            <form id="messageForm" class="message-form">
+        </div>
 
-                <button type="button" class="emoji-button"
-                        onclick="addHeart()" aria-label="Add heart">
-                    ♡
-                </button>
+    </section>
 
-                <input type="text" id="messageInput"
-                       placeholder="Make your move..."
-                       aria-label="Your message"
-                       maxlength="1000"
-                       required>
+</main>
 
-                <button type="submit" class="send-button">
-                    Send ➤
-                </button>
 
-            </form>
+<!-- FOOTER -->
+<footer>
+    <p>
+        © 2026 XS & OS.
+        Find your person. Make your connection.
+    </p>
+</footer>
 
-        </section>
 
-    </main>
-
-    <footer>
-        <p>Less swiping. More playing. More sparks.</p>
-        <p>© 2026 X's & O's | ATU Galway</p>
-    </footer>
-
-    <script src="messages.js"></script>
+<!-- JAVASCRIPT -->
+<script src="script.js"></script>
 
 </body>
 </html>
