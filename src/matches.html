@@ -3,81 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home | X's &amp; O's</title>
+    <title>My Matches | X's &amp; O's</title>
     <link rel="stylesheet" href="styles.css">
 </head>
-<body class="home-page">
+<body class="home-page discover-page matches-page">
 <header class="site-header">
-    <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
-    <nav class="site-nav" aria-label="Main navigation">
-        <a href="homepage.html" aria-current="page">Home</a>
-        <a href="discover.html">Discover</a>
-        <a href="matches.html">My Matches</a>
-        <a href="homepage.html#games">Games</a>
-        <a href="create-profile.html">My Profile</a>
-        <a href="xs&amp;os.html" id="navLogin">Log In</a>
-        <a href="signup.html" id="navSignup">Sign Up</a>
-        <button id="navLogout" type="button" hidden>Log Out</button>
-    </nav>
+  <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
+  <nav class="site-nav" aria-label="Main navigation">
+      <a href="homepage.html">Home</a>
+      <a href="discover.html">Discover</a>
+      <a href="matches.html" aria-current="page">My Matches</a>
+      <a href="messaging.html">Messages</a>
+      <a href="tic-tac-toe.html">Games</a>
+      <a href="create-profile.html">My Profile</a>
+      <a href="about.html">About Us</a>
+      <a href="contactpage.html">Contact</a>
+      <a href="xs&amp;os.html" id="navLogin">Log In</a>
+      <a href="signup.html" id="navSignup">Sign Up</a>
+      <button id="navLogout" type="button" hidden>Log Out</button>
+  </nav>
 </header>
-
-<main>
-    <section class="welcome">
-        <h1>Welcome to X's &amp; O's! 💗</h1>
-        <p>Meet new people, make connections and let the games begin!</p>
-    </section>
-
-    <section class="section" aria-labelledby="discoverHeading">
-        <h2 id="discoverHeading">Discover Your Matches 💕</h2>
-        <p class="demo-note">These are example profiles. To like real students, use Discover.</p>
-        <div class="matches">
-            <article class="profile-card">
-                <div class="profile-image" aria-hidden="true">👩🏻</div>
-                <h3>Alex, 21</h3>
-                <p>Loves music and travelling</p>
-                <button type="button" data-demo-name="Alex">Like ♥</button>
-            </article>
-            <article class="profile-card">
-                <div class="profile-image" aria-hidden="true">👨🏻</div>
-                <h3>Jamie, 22</h3>
-                <p>Gaming and movie lover</p>
-                <button type="button" data-demo-name="Jamie">Like ♥</button>
-            </article>
-            <article class="profile-card">
-                <div class="profile-image" aria-hidden="true">👩🏽</div>
-                <h3>Taylor, 20</h3>
-                <p>Adventure and coffee lover</p>
-                <button type="button" data-demo-name="Taylor">Like ♥</button>
-            </article>
+<main class="matches-layout">
+        <div class="matches-intro">
+            <div class="discover-eyebrow">A LITTLE SPARK <span aria-hidden="true">✦</span></div>
+            <h1>My <span>Matches.</span> 💕</h1>
+            <p>When you both like each other, your connection appears here.</p>
         </div>
-        <p class="demo-notice" id="demoMessage" role="status" aria-live="polite"></p>
-        <p style="margin-top:22px"><a class="home-link-button" href="discover.html">Discover ATU students ♡</a></p>
-    </section>
 
-    <section class="section" id="games">
-        <div class="games">
-            <h2>Let's Play a Game! 🎮</h2>
-            <div class="game-symbols" aria-hidden="true">X O X O</div>
-            <p class="game-description">Get to know someone through games and conversation challenges.</p>
-            <button type="button" id="gamesButton">Play X's &amp; O's</button>
-            <p class="demo-notice" id="gameMessage" role="status" aria-live="polite"></p>
-        </div>
-    </section>
-</main>
-<footer>© 2026 X's &amp; O's | Find your match, play your game. 💗</footer>
-
+        <section class="matches-section" aria-labelledby="matchesHeading">
+            <div class="matches-section-heading">
+                <h2 id="matchesHeading">Your connections</h2>
+                <span class="discover-count" id="matchCount">Loading...</span>
+            </div>
+            <p class="discover-status" id="status" role="status" aria-live="polite">Checking your account...</p>
+            <div class="match-list" id="matchList"></div>
+            <div class="discover-empty matches-empty" id="emptyState" hidden>
+                <div class="discover-empty-icon" aria-hidden="true">♡</div>
+                <h3>No matches just yet!</h3>
+                <p>Head to Discover to meet other students. When you like each other, you'll see the match here.</p>
+                <a href="discover.html">Back to Discover 💗</a>
+            </div>
+        </section>
+        <p class="matches-footnote">Messages are currently a local demo, and the game opens an external multiplayer website. Neither is linked to real matches yet. <a href="messaging.html">Open messaging demo</a> · <a href="tic-tac-toe.html">Open game</a></p>
+    </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
-<script>
-document.querySelectorAll("[data-demo-name]").forEach(button => {
-    button.addEventListener("click", () => {
-        document.getElementById("demoMessage").textContent =
-            button.dataset.demoName + " is an example profile. Go to Discover to save real Likes. 💗";
-    });
-});
-document.getElementById("gamesButton").addEventListener("click", () => {
-    document.getElementById("gameMessage").textContent = "Games are coming soon! 💕";
-});
-</script>
+<script>        const supabaseClient = XOS.client;
+
+        const status = document.getElementById("status");
+        const matchCount = document.getElementById("matchCount");
+        const matchList = document.getElementById("matchList");
+        const emptyState = document.getElementById("emptyState");
+
+        function showStatus(text) {
+            status.textContent = text;
+            status.hidden = !text;
+        }
+
+        function makeElement(tag, className, value) {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (value !== undefined) element.textContent = value;
+            return element;
+        }
+
+        function renderMatches(matches) {
+            matchList.replaceChildren();
+            matchCount.textContent = matches.length === 1
+                ? "1 match"
+                : `${matches.length} matches`;
+            emptyState.hidden = matches.length !== 0;
+
+            matches.forEach(match => {
+                const card = makeElement("article", "match-card");
+                const avatar = makeElement(
+                    "div",
+                    "match-avatar",
+                    (match.display_name || "S").charAt(0).toUpperCase()
+                );
+                avatar.setAttribute("aria-hidden", "true");
+
+                const content = makeElement("div", "match-card-content");
+                content.appendChild(makeElement(
+                    "h3", "", `${match.display_name || "Student"}, ${match.age}`
+                ));
+                content.appendChild(makeElement(
+                    "p", "match-course", match.course || "ATU student"
+                ));
+                content.appendChild(makeElement(
+                    "p", "match-bio", match.bio || "Say hello to your new connection!"
+                ));
+
+                const interests = makeElement("div", "match-interests");
+                (match.interests || "").split(",")
+                    .map(value => value.trim())
+                    .filter(Boolean)
+                    .slice(0, 5)
+                    .forEach(interest => {
+                        interests.appendChild(makeElement("span", "discover-interest", interest));
+                    });
+                content.appendChild(interests);
+                content.appendChild(makeElement("p", "match-caption", "♥ You both liked each other"));
+                card.append(avatar, content);
+                matchList.appendChild(card);
+            });
+        }
+
+        async function loadMatches() {
+            if (!supabaseClient) {
+                showStatus("Couldn't load Supabase. Check your internet connection.");
+                matchCount.textContent = "Unavailable";
+                return;
+            }
+
+            try {
+                const { data: userData, error: userError } =
+                    await supabaseClient.auth.getUser();
+                if (userError || !userData.user) {
+                    window.location.replace("xs&os.html");
+                    return;
+                }
+                const user = userData.user;
+                if (!/^g[0-9]{8}@atu\.ie$/i.test(user.email || "")) {
+                    showStatus("Only ATU student accounts can view matches.");
+                    matchCount.textContent = "Unavailable";
+                    return;
+                }
+
+                const { data: profile, error: profileError } =
+                    await supabaseClient.from("student_profiles")
+                        .select("id")
+                        .eq("id", user.id)
+                        .maybeSingle();
+                if (profileError) throw profileError;
+                if (!profile) {
+                    window.location.replace("create-profile.html");
+                    return;
+                }
+
+                const { data, error } = await supabaseClient.rpc("get_my_matches");
+                if (error) throw error;
+
+                showStatus("");
+                renderMatches(data || []);
+            } catch (error) {
+                console.error(error);
+                matchCount.textContent = "Unavailable";
+                showStatus("Couldn't load matches: " + (error.message || "Please try again."));
+            }
+        }
+
+        loadMatches();
+    </script>
 </body>
 </html>

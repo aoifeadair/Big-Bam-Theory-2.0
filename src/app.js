@@ -33,6 +33,25 @@ const XOS = (() => {
     return user;
   }
 
+  function shareUrl() {
+    return new URL("index.html", window.location.href).href;
+  }
+
+  async function copyShareLink(targetId) {
+    const output = document.getElementById(targetId);
+    if (["localhost", "127.0.0.1", ""].includes(window.location.hostname) || window.location.protocol === "file:") {
+      if (output) output.textContent = "This is your local test site. Publish the app before sharing the link with students.";
+      return;
+    }
+    const link = shareUrl();
+    try {
+      await navigator.clipboard.writeText(link);
+      if (output) output.textContent = "App link copied! ♡";
+    } catch (error) {
+      if (output) output.textContent = "Copy this link: " + link;
+    }
+  }
+
   function initNavigation() {
     const logout = document.getElementById("navLogout");
     const login = document.getElementById("navLogin");
@@ -62,5 +81,7 @@ const XOS = (() => {
   }
 
   document.addEventListener("DOMContentLoaded", initNavigation);
-  return { client, studentEmail, requireUser };
+  return { client, studentEmail, requireUser, shareUrl, copyShareLink };
 })();
+
+window.XOS = XOS;

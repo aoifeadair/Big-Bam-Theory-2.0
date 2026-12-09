@@ -6,7 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Tic Tac Toe | X's & O's</title>
+    <title>Tic Tac Toe | X's &amp; O's</title>
+    <link rel="stylesheet" href="styles.css">
 
     <style>
         * {
@@ -79,10 +80,31 @@
             font-size: 14px;
             text-decoration: underline;
         }
+        body.game-page { display: block; padding: 0; }
+        .tic-game-layout { min-height: calc(100vh - 82px); padding: 25px; display: flex; justify-content: center; align-items: center; }
+        .popup .back-link { display: block; }
+        .popup .demo-link { display: inline-block; margin-top: 15px; font-size: 13px; color: #754e90; }
     </style>
 </head>
 
-<body>
+<body class="game-page">
+<header class="site-header">
+  <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
+  <nav class="site-nav" aria-label="Main navigation">
+      <a href="homepage.html">Home</a>
+      <a href="discover.html">Discover</a>
+      <a href="matches.html">My Matches</a>
+      <a href="messaging.html">Messages</a>
+      <a href="tic-tac-toe.html" aria-current="page">Games</a>
+      <a href="create-profile.html">My Profile</a>
+      <a href="about.html">About Us</a>
+      <a href="contactpage.html">Contact</a>
+      <a href="xs&amp;os.html" id="navLogin">Log In</a>
+      <a href="signup.html" id="navSignup">Sign Up</a>
+      <button id="navLogout" type="button" hidden>Log Out</button>
+  </nav>
+</header>
+<main class="tic-game-layout">
 
     <div class="popup">
 
@@ -105,7 +127,10 @@
             ← Back to X's & O's
         </a>
 
+        <a class="demo-link" href="block-button-demo.html">View block button UI test (demo only)</a>
     </div>
-
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
 </body>
 </html>

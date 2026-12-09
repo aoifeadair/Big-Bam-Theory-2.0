@@ -8,17 +8,20 @@
 </head>
 <body class="auth-page">
 <header class="site-header">
-    <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
-    <nav class="site-nav" aria-label="Main navigation">
-        <a href="homepage.html">Home</a>
-        <a href="discover.html">Discover</a>
-        <a href="matches.html">My Matches</a>
-        <a href="homepage.html#games">Games</a>
-        <a href="create-profile.html" aria-current="page">My Profile</a>
-        <a href="xs&amp;os.html" id="navLogin">Log In</a>
-        <a href="signup.html" id="navSignup">Sign Up</a>
-        <button id="navLogout" type="button" hidden>Log Out</button>
-    </nav>
+  <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
+  <nav class="site-nav" aria-label="Main navigation">
+      <a href="homepage.html">Home</a>
+      <a href="discover.html">Discover</a>
+      <a href="matches.html">My Matches</a>
+      <a href="messaging.html">Messages</a>
+      <a href="tic-tac-toe.html">Games</a>
+      <a href="create-profile.html" aria-current="page">My Profile</a>
+      <a href="about.html">About Us</a>
+      <a href="contactpage.html">Contact</a>
+      <a href="xs&amp;os.html" id="navLogin">Log In</a>
+      <a href="signup.html" id="navSignup">Sign Up</a>
+      <button id="navLogout" type="button" hidden>Log Out</button>
+  </nav>
 </header>
 
 <main class="auth-layout">
@@ -50,6 +53,13 @@
                 <label for="bio">About Me</label>
                 <textarea id="bio" placeholder="Tell other students about yourself..." maxlength="500" required></textarea>
             </div>
+            <div class="profile-visibility">
+                <label class="visibility-option" for="publishProfile">
+                    <input type="checkbox" id="publishProfile">
+                    <span>Show my profile to other ATU students</span>
+                </label>
+                <p class="hint">Your name, age, course, interests and bio will be visible in Discover if you choose this. You can turn it off later.</p>
+            </div>
             <button type="submit" class="save-btn" id="saveButton">Save My Profile ♡</button>
         </form>
         <p class="message" id="message" role="status" aria-live="polite">Checking your account...</p>
@@ -71,7 +81,7 @@ async function loadProfile() {
         currentUser = user;
         const { data: profile, error } = await XOS.client
             .from("student_profiles")
-            .select("display_name,age,course,interests,bio")
+            .select("display_name,age,course,interests,bio,is_visible")
             .eq("id", user.id)
             .maybeSingle();
         if (error) throw error;
@@ -82,6 +92,7 @@ async function loadProfile() {
         document.getElementById("course").value = profile?.course || "";
         document.getElementById("interests").value = profile?.interests || "";
         document.getElementById("bio").value = profile?.bio || "";
+        document.getElementById("publishProfile").checked = profile?.is_visible === true;
 
         if (profile) {
             document.getElementById("profileTitle").textContent = "Edit My Profile 💗";
@@ -91,7 +102,9 @@ async function loadProfile() {
         message.textContent = "";
     } catch (error) {
         console.error(error);
-        message.textContent = error.message || "Couldn't load your profile. Please try again.";
+        message.textContent = /is_visible|column/i.test(error.message || "")
+            ? "Profile visibility hasn't been set up in Supabase yet. See README-START-HERE.txt."
+            : (error.message || "Couldn't load your profile. Please try again.");
     }
 }
 
@@ -106,6 +119,7 @@ profileForm.addEventListener("submit", async event => {
     const course = document.getElementById("course").value.trim();
     const interests = document.getElementById("interests").value.trim();
     const bio = document.getElementById("bio").value.trim();
+    const publish = document.getElementById("publishProfile").checked;
 
     if (displayName.length < 2 || !course || !interests || !bio) {
         message.textContent = "Please complete all the fields.";
@@ -129,15 +143,22 @@ profileForm.addEventListener("submit", async event => {
                 course,
                 interests,
                 bio,
+                is_visible: publish,
                 updated_at: new Date().toISOString()
             }, { onConflict: "id" });
         if (error) throw error;
         message.classList.add("success");
-        message.textContent = "Profile saved successfully! 💗";
-        window.location.assign("discover.html");
+        message.textContent = publish
+            ? "Profile saved and visible to other students! 💗"
+            : "Saved privately. Tick the checkbox if you want to appear in Discover.";
+        if (publish) window.location.assign("discover.html");
+        saveButton.disabled = false;
+        saveButton.textContent = "Update My Profile ♡";
     } catch (error) {
         console.error(error);
-        message.textContent = "Couldn't save your profile: " + (error.message || "Please try again.");
+        message.textContent = /is_visible|column/i.test(error.message || "")
+            ? "Profile visibility isn't configured in Supabase yet. See README-START-HERE.txt."
+            : "Couldn't save your profile: " + (error.message || "Please try again.");
         saveButton.disabled = false;
         saveButton.textContent = "Save My Profile ♡";
     }
