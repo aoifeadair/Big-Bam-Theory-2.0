@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tic Tac Toe | X's & O's</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(
+                135deg,
+                #f8c8e8,
+                #d9c8ff,
+                #c8e5ff,
+                #ffe0ed
+            );
+
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .popup {
+            width: 100%;
+            max-width: 360px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            border: 2px solid #ffc5e5;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(180, 130, 200, 0.2);
+        }
+
+        h1 {
+            color: #b85aa4;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #d66eae;
+            font-size: 19px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .game-link {
+            display: inline-block;
+            padding: 14px 30px;
+            background: #c5a1f5;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .game-link:hover {
+            background: #ad82e8;
+            transform: scale(1.05);
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: #8b4db0;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="popup">
+
+        <h1>X's & O's 💗</h1>
+
+        <p>
+            Player 1 creates a room and sends
+            the room link or code to Player 2.
+        </p>
+
+        <a
+            class="game-link"
+            href="https://tictactoe.now/online"
+            target="_blank"
+            rel="noopener noreferrer">
+            🎮 Play Tic Tac Toe
+        </a>
+
+        <a class="back-link" href="homepage.html#games">
+            ← Back to X's & O's
+        </a>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover | X's &amp; O's</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home-page discover-page">
+<header class="site-header">
+    <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="homepage.html">Home</a>
+        <a href="discover.html" aria-current="page">Discover</a>
+        <a href="matches.html">My Matches</a>
+        <a href="homepage.html#games">Games</a>
+        <a href="create-profile.html">My Profile</a>
+        <a href="xs&amp;os.html" id="navLogin">Log In</a>
+        <a href="signup.html" id="navSignup">Sign Up</a>
+        <button id="navLogout" type="button" hidden>Log Out</button>
+    </nav>
+</header>
+<main class="discover-layout">
+        <section class="discover-intro">
+            <div class="discover-eyebrow">ATU STUDENTS ONLY <span aria-hidden="true">✦</span></div>
+            <h1>Find your next <span>connection.</span></h1>
+            <p>Meet someone new, find shared interests, and let the games begin. 💗</p>
+            <div class="discover-doodles" aria-hidden="true">X <span>O</span> X</div>
+        </section>
+
+        <section class="discover-stage" aria-label="Student profiles">
+            <div class="discover-stage-title">
+                <h2>Discover 💕</h2>
+                <span class="discover-count" id="profileCount">Loading...</span>
+            </div>
+
+            <div class="discover-status" id="status" role="status" aria-live="polite">Checking your account...</div>
+
+            <article class="discover-card" id="profileCard" hidden>
+                <div class="discover-photo" id="profilePhoto" aria-hidden="true">
+                    <span id="profileInitial">X</span>
+                    <span class="discover-photo-tag">Say hello ♡</span>
+                </div>
+                <div class="discover-card-content">
+                    <h3 id="profileName"></h3>
+                    <p class="discover-course" id="profileCourse"></p>
+                    <h4>A little about me</h4>
+                    <p class="discover-bio" id="profileBio"></p>
+                    <h4>My interests</h4>
+                    <div class="discover-interests" id="profileInterests"></div>
+                </div>
+                <div class="discover-actions">
+                    <button class="discover-pass" type="button" id="passButton" aria-label="Pass on this student">✕ <span>Pass</span></button>
+                    <button class="discover-like" type="button" id="likeButton" aria-label="Like this student">♥ <span>Like</span></button>
+                </div>
+            </article>
+
+            <div class="discover-empty" id="emptyState" hidden>
+                <div class="discover-empty-icon" aria-hidden="true">♡</div>
+                <h3>No new profiles right now</h3>
+                <p>When other ATU students create their profiles, you'll find them here.</p>
+                <a href="create-profile.html">Edit my profile</a>
+            </div>
+            <p class="discover-note">A match happens only when you both like each other.</p>
+        </section>
+    </main>
+
+    <div class="match-dialog" id="matchDialog" role="dialog" aria-modal="true" aria-labelledby="matchTitle" hidden>
+        <div class="match-dialog-card">
+            <div class="match-dialog-hearts" aria-hidden="true">💕</div>
+            <h2 id="matchTitle">It's a Match!</h2>
+            <p id="matchMessage">You both liked each other.</p>
+            <a class="match-dialog-link" href="matches.html">View My Matches</a>
+            <button type="button" class="match-dialog-close" id="closeMatchButton">Keep Discovering</button>
+        </div>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>        const supabaseClient = XOS.client;
+
+        const status = document.getElementById("status");
+        const card = document.getElementById("profileCard");
+        const emptyState = document.getElementById("emptyState");
+        const countLabel = document.getElementById("profileCount");
+        const likeButton = document.getElementById("likeButton");
+        const passButton = document.getElementById("passButton");
+        const matchDialog = document.getElementById("matchDialog");
+        const matchMessage = document.getElementById("matchMessage");
+        const closeMatchButton = document.getElementById("closeMatchButton");
+        let currentUser = null;
+        let profiles = [];
+        let busy = false;
+
+        function showStatus(text) {
+            status.textContent = text;
+            status.hidden = !text;
+        }
+
+        function displayProfile() {
+            if (profiles.length === 0) {
+                card.hidden = true;
+                emptyState.hidden = false;
+                countLabel.textContent = "0 remaining";
+                return;
+            }
+
+            emptyState.hidden = true;
+            card.hidden = false;
+            const profile = profiles[0];
+            const displayName = (profile.display_name || "Student").trim();
+            const interests = (profile.interests || "")
+                .split(",")
+                .map(item => item.trim())
+                .filter(Boolean)
+                .slice(0, 10);
+
+            document.getElementById("profileInitial").textContent =
+                displayName.charAt(0).toUpperCase() || "♡";
+            document.getElementById("profileName").textContent =
+                `${displayName}, ${profile.age}`;
+            document.getElementById("profileCourse").textContent =
+                profile.course || "ATU student";
+            document.getElementById("profileBio").textContent =
+                profile.bio || "Still writing my bio...";
+
+            const interestsContainer = document.getElementById("profileInterests");
+            interestsContainer.replaceChildren();
+
+            if (interests.length === 0) {
+                const tag = document.createElement("span");
+                tag.className = "discover-interest";
+                tag.textContent = "Getting to know me";
+                interestsContainer.appendChild(tag);
+            } else {
+                interests.forEach(interest => {
+                    const tag = document.createElement("span");
+                    tag.className = "discover-interest";
+                    tag.textContent = interest;
+                    interestsContainer.appendChild(tag);
+                });
+            }
+
+            countLabel.textContent = `${profiles.length} remaining`;
+        }
+
+        async function loadDiscover() {
+            if (!supabaseClient) {
+                showStatus("Couldn't load Supabase. Check your internet connection.");
+                return;
+            }
+
+            try {
+                const { data: userData, error: userError } =
+                    await supabaseClient.auth.getUser();
+
+                if (userError || !userData.user) {
+                    window.location.replace("xs&os.html");
+                    return;
+                }
+
+                currentUser = userData.user;
+                if (!/^g[0-9]{8}@atu\.ie$/i.test(currentUser.email || "")) {
+                    showStatus("Only verified ATU student accounts can access Discover.");
+                    return;
+                }
+
+                const { data: myProfile, error: myProfileError } =
+                    await supabaseClient.from("student_profiles")
+                        .select("id")
+                        .eq("id", currentUser.id)
+                        .maybeSingle();
+
+                if (myProfileError) throw myProfileError;
+                if (!myProfile) {
+                    window.location.replace("create-profile.html");
+                    return;
+                }
+
+                const { data: allProfiles, error: profilesError } =
+                    await supabaseClient.from("student_profiles")
+                        .select("id,display_name,age,course,interests,bio,updated_at")
+                        .neq("id", currentUser.id)
+                        .order("updated_at", { ascending: false });
+
+                if (profilesError) throw profilesError;
+
+                const { data: actions, error: actionsError } =
+                    await supabaseClient.from("profile_actions")
+                        .select("target_id")
+                        .eq("actor_id", currentUser.id);
+
+                if (actionsError) throw actionsError;
+
+                const alreadySeen = new Set((actions || []).map(action => action.target_id));
+                profiles = (allProfiles || []).filter(profile =>
+                    profile.age >= 18 && !alreadySeen.has(profile.id)
+                );
+
+                showStatus("");
+                displayProfile();
+            } catch (error) {
+                console.error(error);
+                card.hidden = true;
+                emptyState.hidden = true;
+                countLabel.textContent = "Unavailable";
+                showStatus("Couldn't load profiles: " + (error.message || "Please try again."));
+            }
+        }
+
+        async function chooseProfile(decision) {
+            if (busy || !currentUser || profiles.length === 0) return;
+            busy = true;
+            likeButton.disabled = true;
+            passButton.disabled = true;
+            const profile = profiles[0];
+            showStatus("Saving your choice...");
+
+            try {
+                const { error } = await supabaseClient.from("profile_actions")
+                    .upsert({
+                        actor_id: currentUser.id,
+                        target_id: profile.id,
+                        decision: decision
+                    }, { onConflict: "actor_id,target_id" });
+
+                if (error) throw error;
+                profiles.shift();
+                displayProfile();
+
+                if (decision === "like") {
+                    showStatus("Like saved! 💗");
+                    try {
+                        const { data: matches, error: matchError } =
+                            await supabaseClient.rpc("get_my_matches");
+                        if (matchError) throw matchError;
+                        const isMatch = (matches || []).some(match =>
+                            match.match_id === profile.id
+                        );
+                        if (isMatch) {
+                            matchMessage.textContent =
+                                `You and ${profile.display_name || "this student"} liked each other!`;
+                            matchDialog.hidden = false;
+                            closeMatchButton.focus();
+                        }
+                    } catch (matchError) {
+                        console.error(matchError);
+                        showStatus("Like saved, but we couldn't check for a mutual match yet.");
+                    }
+                } else {
+                    showStatus("Profile passed.");
+                }
+            } catch (error) {
+                console.error(error);
+                showStatus("Couldn't save your choice: " + (error.message || "Try again."));
+            } finally {
+                busy = false;
+                likeButton.disabled = false;
+                passButton.disabled = false;
+            }
+        }
+
+        closeMatchButton.addEventListener("click", () => {
+            matchDialog.hidden = true;
+            likeButton.focus();
+        });
+        matchDialog.addEventListener("click", event => {
+            if (event.target === matchDialog) matchDialog.hidden = true;
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !matchDialog.hidden) {
+                matchDialog.hidden = true;
+                likeButton.focus();
+            }
+        });
+
+        likeButton.addEventListener("click", () => chooseProfile("like"));
+        passButton.addEventListener("click", () => chooseProfile("pass"));
+
+        loadDiscover();
+    </script>
+</body>
+</html>
