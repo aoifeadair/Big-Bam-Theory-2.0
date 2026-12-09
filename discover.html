@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Discover | X's &amp; O's</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="match-features.css">
 </head>
 <body class="home-page discover-page">
 <header class="site-header">
@@ -40,8 +41,8 @@
             <div class="discover-status" id="status" role="status" aria-live="polite">Checking your account...</div>
 
             <article class="discover-card" id="profileCard" hidden>
-                <div class="discover-photo" id="profilePhoto" aria-hidden="true">
-                    <span id="profileInitial">X</span>
+                <div class="discover-photo" id="profilePhoto">
+                    <div class="xos-discover-avatar" id="profileAvatar" role="img" aria-label="Student's profile photo">X</div>
                     <span class="discover-photo-tag">Say hello ♡</span>
                 </div>
                 <div class="discover-card-content">
@@ -73,12 +74,13 @@
             <div class="match-dialog-hearts" aria-hidden="true">💕</div>
             <h2 id="matchTitle">It's a Match!</h2>
             <p id="matchMessage">You both liked each other.</p>
-            <a class="match-dialog-link" href="matches.html">View My Matches</a>
+            <a class="match-dialog-link" id="messageNewMatch" href="matches.html">Message your match 💌</a>
             <button type="button" class="match-dialog-close" id="closeMatchButton">Keep Discovering</button>
         </div>
     </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+<script src="profile-photos.js"></script>
 <script>        const supabaseClient = XOS.client;
 
         const status = document.getElementById("status");
@@ -117,8 +119,8 @@
                 .filter(Boolean)
                 .slice(0, 10);
 
-            document.getElementById("profileInitial").textContent =
-                displayName.charAt(0).toUpperCase() || "♡";
+            XOSPhotos.setAvatar(document.getElementById("profileAvatar"), profile.avatar_path,
+                displayName.charAt(0).toUpperCase() || "♡");
             document.getElementById("profileName").textContent =
                 `${displayName}, ${profile.age}`;
             document.getElementById("profileCourse").textContent =
@@ -181,8 +183,9 @@
 
                 const { data: allProfiles, error: profilesError } =
                     await supabaseClient.from("student_profiles")
-                        .select("id,display_name,age,course,interests,bio,updated_at")
+                        .select("id,display_name,age,course,interests,bio,avatar_path,updated_at")
                         .neq("id", currentUser.id)
+                        .eq("is_visible", true)
                         .order("updated_at", { ascending: false });
 
                 if (profilesError) throw profilesError;
@@ -242,6 +245,8 @@
                         if (isMatch) {
                             matchMessage.textContent =
                                 `You and ${profile.display_name || "this student"} liked each other!`;
+                            document.getElementById("messageNewMatch").href =
+                                "messaging.html?match=" + encodeURIComponent(profile.id);
                             matchDialog.hidden = false;
                             closeMatchButton.focus();
                         }

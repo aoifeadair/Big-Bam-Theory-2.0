@@ -1,136 +1,68 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Tic Tac Toe | X's &amp; O's</title>
-    <link rel="stylesheet" href="styles.css">
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(
-                135deg,
-                #f8c8e8,
-                #d9c8ff,
-                #c8e5ff,
-                #ffe0ed
-            );
-
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .popup {
-            width: 100%;
-            max-width: 360px;
-            padding: 30px;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(15px);
-            border: 2px solid #ffc5e5;
-            border-radius: 20px;
-            text-align: center;
-            box-shadow: 0 8px 30px rgba(180, 130, 200, 0.2);
-        }
-
-        h1 {
-            color: #b85aa4;
-            margin-bottom: 20px;
-        }
-
-        p {
-            color: #d66eae;
-            font-size: 19px;
-            font-weight: bold;
-            line-height: 1.5;
-        }
-
-        .game-link {
-            display: inline-block;
-            padding: 14px 30px;
-            background: #c5a1f5;
-            color: white;
-            text-decoration: none;
-            border-radius: 12px;
-            font-size: 17px;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .game-link:hover {
-            background: #ad82e8;
-            transform: scale(1.05);
-        }
-
-        .back-link {
-            display: block;
-            margin-top: 20px;
-            color: #8b4db0;
-            font-size: 14px;
-            text-decoration: underline;
-        }
-        body.game-page { display: block; padding: 0; }
-        .tic-game-layout { min-height: calc(100vh - 82px); padding: 25px; display: flex; justify-content: center; align-items: center; }
-        .popup .back-link { display: block; }
-        .popup .demo-link { display: inline-block; margin-top: 15px; font-size: 13px; color: #754e90; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play Tic Tac Toe | X's &amp; O's</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="match-features.css">
 </head>
-
-<body class="game-page">
+<body class="home-page game-page">
 <header class="site-header">
   <a class="site-logo" href="homepage.html">X's <span>&amp;</span> O's ♡</a>
   <nav class="site-nav" aria-label="Main navigation">
-      <a href="homepage.html">Home</a>
-      <a href="discover.html">Discover</a>
-      <a href="matches.html">My Matches</a>
-      <a href="messaging.html">Messages</a>
-      <a href="tic-tac-toe.html" aria-current="page">Games</a>
-      <a href="create-profile.html">My Profile</a>
-      <a href="about.html">About Us</a>
-      <a href="contactpage.html">Contact</a>
-      <a href="xs&amp;os.html" id="navLogin">Log In</a>
-      <a href="signup.html" id="navSignup">Sign Up</a>
-      <button id="navLogout" type="button" hidden>Log Out</button>
+    <a href="homepage.html">Home</a>
+    <a href="discover.html">Discover</a>
+    <a href="matches.html">My Matches</a>
+    <a href="messaging.html">Messages</a>
+    <a href="tic-tac-toe.html" aria-current="page">Games</a>
+    <a href="create-profile.html">My Profile</a>
+    <a href="about.html">About Us</a>
+    <a href="contactpage.html">Contact</a>
+    <a href="xs&amp;os.html" id="navLogin">Log In</a>
+    <a href="signup.html" id="navSignup">Sign Up</a>
+    <button id="navLogout" type="button" hidden>Log Out</button>
   </nav>
 </header>
-<main class="tic-game-layout">
+<main class="xos-game-layout">
+  <section class="xos-game-card" aria-labelledby="gameTitle">
+    <p class="xos-game-eyebrow">A LITTLE GAME, A LITTLE SPARK ✦</p>
+    <h1 id="gameTitle">Tic Tac Toe <span>♡</span></h1>
+    <p class="xos-game-description">Play live with someone you've matched with. Your roles are assigned automatically.</p>
 
-    <div class="popup">
+    <label class="xos-game-label" for="matchSelect">Play with</label>
+    <select id="matchSelect" class="xos-game-select" aria-label="Choose a matched student" disabled>
+      <option value="">Loading your matches...</option>
+    </select>
+    <p class="xos-game-status" id="gameStatus" role="status" aria-live="polite">Connecting to Supabase...</p>
 
-        <h1>X's & O's 💗</h1>
-
-        <p>
-            Player 1 creates a room and sends
-            the room link or code to Player 2.
-        </p>
-
-        <a
-            class="game-link"
-            href="https://tictactoe.now/online"
-            target="_blank"
-            rel="noopener noreferrer">
-            🎮 Play Tic Tac Toe
-        </a>
-
-        <a class="back-link" href="homepage.html#games">
-            ← Back to X's & O's
-        </a>
-
-        <a class="demo-link" href="block-button-demo.html">View block button UI test (demo only)</a>
+    <div class="xos-game-panel" id="gamePanel" hidden>
+      <div class="xos-game-roles">
+        <div><small>Player 1</small><strong id="playerOneName"></strong><span>✕</span></div>
+        <div><small>Player 2</small><strong id="playerTwoName"></strong><span>◯</span></div>
+      </div>
+      <p class="xos-my-role" id="myRole"></p>
+      <p class="xos-turn-status" id="turnStatus" role="status"></p>
+      <div class="xos-board" id="gameBoard" role="group" aria-label="Tic Tac Toe board">
+        <button type="button" data-cell="0" aria-label="Top left square"></button>
+        <button type="button" data-cell="1" aria-label="Top middle square"></button>
+        <button type="button" data-cell="2" aria-label="Top right square"></button>
+        <button type="button" data-cell="3" aria-label="Middle left square"></button>
+        <button type="button" data-cell="4" aria-label="Centre square"></button>
+        <button type="button" data-cell="5" aria-label="Middle right square"></button>
+        <button type="button" data-cell="6" aria-label="Bottom left square"></button>
+        <button type="button" data-cell="7" aria-label="Bottom middle square"></button>
+        <button type="button" data-cell="8" aria-label="Bottom right square"></button>
+      </div>
+      <p class="xos-round" id="gameRound"></p>
+      <button type="button" class="xos-rematch-btn" id="newGameButton" hidden>Play again ♡</button>
+      <a class="xos-game-chat" id="chatPartnerLink" href="messaging.html">Message your match 💌</a>
     </div>
+    <a class="xos-game-back" href="matches.html">← Back to My Matches</a>
+  </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+<script src="tic-tac-toe.js"></script>
 </body>
 </html>

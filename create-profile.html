@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create My Profile | X's &amp; O's</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="match-features.css">
 </head>
 <body class="auth-page">
 <header class="site-header">
@@ -29,8 +30,13 @@
         <div class="logo">X's <span>&amp;</span> O's</div>
         <h2 id="profileTitle">Create My Profile 💗</h2>
         <p class="subtitle">Tell other ATU students a little about yourself!</p>
-        <div class="profile-icon" aria-hidden="true">💕</div>
+        <div class="xos-photo-preview" id="avatarPreview" aria-label="Current profile photo">💕</div>
         <form id="profileForm" hidden>
+            <div class="input-box">
+                <label for="profilePhoto">Profile photo (optional)</label>
+                <input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+                <p class="hint">JPG, PNG or WebP, up to 5 MB. Other verified ATU students can see it when your profile is visible.</p>
+            </div>
             <div class="input-box">
                 <label for="displayName">Your Name</label>
                 <input id="displayName" type="text" placeholder="What should we call you?" autocomplete="name" maxlength="60" required>
@@ -68,11 +74,41 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+<script src="profile-photos.js"></script>
 <script>
 const profileForm = document.getElementById("profileForm");
 const message = document.getElementById("message");
 const saveButton = document.getElementById("saveButton");
 let currentUser = null;
+let existingPhotoPath = null;
+let previewObjectUrl = null;
+const photoInput = document.getElementById("profilePhoto");
+const avatarPreview = document.getElementById("avatarPreview");
+photoInput.addEventListener("change", () => {
+    const file = photoInput.files?.[0];
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = null;
+    if (!file) {
+        XOSPhotos.setAvatar(avatarPreview, existingPhotoPath, "💕");
+        return;
+    }
+    try {
+        XOSPhotos.validate(file);
+        previewObjectUrl = URL.createObjectURL(file);
+        avatarPreview.dataset.photoPath = "local-upload-preview";
+        avatarPreview.replaceChildren();
+        const img = document.createElement("img");
+        img.className = "xos-avatar-img";
+        img.alt = "Selected profile photo preview";
+        img.src = previewObjectUrl;
+        avatarPreview.append(img);
+        message.textContent = "";
+    } catch (error) {
+        photoInput.value = "";
+        message.textContent = error.message;
+    }
+});
+window.addEventListener("beforeunload", () => { if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl); });
 
 async function loadProfile() {
     try {
@@ -81,11 +117,13 @@ async function loadProfile() {
         currentUser = user;
         const { data: profile, error } = await XOS.client
             .from("student_profiles")
-            .select("display_name,age,course,interests,bio,is_visible")
+            .select("display_name,age,course,interests,bio,is_visible,avatar_path")
             .eq("id", user.id)
             .maybeSingle();
         if (error) throw error;
 
+        existingPhotoPath = profile?.avatar_path || null;
+        XOSPhotos.setAvatar(avatarPreview, existingPhotoPath, "💕");
         document.getElementById("displayName").value =
             profile?.display_name || user.user_metadata?.full_name || "";
         document.getElementById("age").value = profile?.age || "";
@@ -102,8 +140,8 @@ async function loadProfile() {
         message.textContent = "";
     } catch (error) {
         console.error(error);
-        message.textContent = /is_visible|column/i.test(error.message || "")
-            ? "Profile visibility hasn't been set up in Supabase yet. See README-START-HERE.txt."
+        message.textContent = /is_visible|column|avatar_path/i.test(error.message || "")
+            ? "Profile visibility or photos haven't been set up in Supabase. Run the photo SQL setup file."
             : (error.message || "Couldn't load your profile. Please try again.");
     }
 }
@@ -120,6 +158,9 @@ profileForm.addEventListener("submit", async event => {
     const interests = document.getElementById("interests").value.trim();
     const bio = document.getElementById("bio").value.trim();
     const publish = document.getElementById("publishProfile").checked;
+    const selectedPhoto = photoInput.files?.[0];
+    try { if (selectedPhoto) XOSPhotos.validate(selectedPhoto); }
+    catch (error) { message.textContent = error.message; return; }
 
     if (displayName.length < 2 || !course || !interests || !bio) {
         message.textContent = "Please complete all the fields.";
@@ -147,6 +188,11 @@ profileForm.addEventListener("submit", async event => {
                 updated_at: new Date().toISOString()
             }, { onConflict: "id" });
         if (error) throw error;
+        if (selectedPhoto) {
+            message.textContent = "Uploading your profile photo...";
+            existingPhotoPath = await XOSPhotos.uploadForUser(currentUser.id, selectedPhoto, existingPhotoPath);
+            photoInput.value = "";
+        }
         message.classList.add("success");
         message.textContent = publish
             ? "Profile saved and visible to other students! 💗"
@@ -156,9 +202,9 @@ profileForm.addEventListener("submit", async event => {
         saveButton.textContent = "Update My Profile ♡";
     } catch (error) {
         console.error(error);
-        message.textContent = /is_visible|column/i.test(error.message || "")
-            ? "Profile visibility isn't configured in Supabase yet. See README-START-HERE.txt."
-            : "Couldn't save your profile: " + (error.message || "Please try again.");
+        message.textContent = /is_visible|column|avatar_path/i.test(error.message || "")
+            ? "Profile or photo storage isn't configured in Supabase yet. Run both SQL setup files."
+            : "Couldn't finish saving your profile or photo: " + (error.message || "Please try again.");
         saveButton.disabled = false;
         saveButton.textContent = "Save My Profile ♡";
     }
