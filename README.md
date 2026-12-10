@@ -36,8 +36,11 @@ We have used HTML, CSS and JavaScript as the frontend to make it so people can i
 ## Team Members and Roles
 
 Aoife Adair, Scrum master,
+
 Marvie Milford, Project Manager,
+
 Brian Parrott, Tester/Dev Ops,
+
 
 
 
