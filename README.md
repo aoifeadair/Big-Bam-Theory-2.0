@@ -84,8 +84,6 @@ README.md
 
 .gitignore
 
-.github/workflows/
-
 src/
 
 tests/
@@ -107,8 +105,6 @@ The read me will be about the project
 tests will have the tests done in them
 
 docs will contain the documentation on the project
-
-workflows will
 
 .gitignore will stop files that are not needed to be uploaded
 
