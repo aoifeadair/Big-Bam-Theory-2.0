@@ -12,8 +12,6 @@ app.js
 
 styles.css
 
-discover_setup.sql
-
 homepage.html
 
 index.html
