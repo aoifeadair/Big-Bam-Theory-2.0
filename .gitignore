@@ -1,0 +1,28 @@
+
+# Environment variables and private configuration
+.env
+.env.*
+!.env.example
+
+# Node.js dependencies
+node_modules/
+
+# Log files
+*.log
+
+# Windows system files
+Thumbs.db
+Desktop.ini
+
+# Mac system files
+.DS_Store
+
+# Code editor settings
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+
+
