@@ -20,8 +20,6 @@ styles.css
 
 app.js
 
-discover_setup.sql
-
 ## Test
 
 First I started of with Aoifes email to sign up and asked her to press the verification to make her account which she did and I loaded into the home page, from there first I tested out the log out button which put me to the log in page with the option of sign up which worked going between. I logged back in and went between the navigation bar from home page to discover page which worked but then we decided as a team to see if I could get a more lighter looking colour which I found pastel purple, pink and white and decided to try it. 
