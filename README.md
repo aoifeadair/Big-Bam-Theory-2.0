@@ -27,7 +27,9 @@ We may find features we want to change, get rid of or add as we progress.
 
 ## Technologies
 
-All the programs and technologies we use will be placed here as we progress.
+HTML was used to make the website structure.
+
+CSS was used to make the design such as the the design of the buttons, logo, background and make it look appealing to our users.
 
 ## System Architecture
 
@@ -40,6 +42,59 @@ Aoife Adair, Scrum master,
 Marvie Milford, Project Manager,
 
 Brian Parrott, Tester/Dev Ops,
+
+## How To Use Our App
+
+You will need to get the file from the github repository, open it, go into the src folder and click into one of the files that have whatever your main browser showing and it will open up your browser onto our app. 
+
+## Build Instructions
+
+We used HTML, CSS, Javascript, MySql and supabase to make our website.
+
+## Testing
+
+## Deployment
+
+## Repository Structure
+
+README.md
+
+.gitignore
+
+.github/workflows/
+
+src/
+
+tests/
+
+docs/
+
+---architecture/
+
+---requirements/
+
+---release-plan/
+
+---wireframes/
+
+---risks/
+
+The read me will be about the project
+
+tests will have the tests done in them
+
+docs will contain the documentation on the project
+
+workflows will
+
+.gitignore will stop files that are not needed to be uploaded
+
+## Project Links
+
+## Project Aim
+
+Our aim is to make a safe and fun dating website for our college that does not have all the extras that apps like Tinder have while also making it special in its own ways. We want to make sure it works as it should from sign up to messages and games.
+
 
 
 
