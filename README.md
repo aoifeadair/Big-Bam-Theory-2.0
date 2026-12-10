@@ -31,6 +31,28 @@ HTML was used to make the website structure.
 
 CSS was used to make the design such as the the design of the buttons, logo, background and make it look appealing to our users.
 
+JavaScript was used to make certain things work such as the messages, the game and matching.
+
+Supabase was used to manage the accounts, profiles, matches, messages and the game.
+
+PostgreSQL was used to keep and manage all information from our database.
+
+SQL was used to make our database tables, functions and security policies.
+
+GitHub was used for our team to put all our work and code together while our team checked eachothers work to.
+
+Visual Studio Code was used to write our code.
+
+Jira was used to keep us on track and do tasks.
+
+OneNote was used to show our progress throughout the project and show evidence of meetings.
+
+Outlook and WhatsApp was used to communicate.
+
+Canva was used to make our design ideas.
+
+Powerpoint was used for presentations.
+
 ## System Architecture
 
 We have used HTML, CSS and JavaScript as the frontend to make it so people can interact with our website through whatever web browser they use while we used supabase to take care of all of the beackend services such as accounts, profiles, matches and messages.
@@ -53,7 +75,8 @@ We used HTML, CSS, Javascript, MySql and supabase to make our website.
 
 ## Testing
 
-## Deployment
+The main parts that needed to be tested where code to make sure all functions as it is supposed to.
+
 
 ## Repository Structure
 
@@ -90,6 +113,12 @@ workflows will
 .gitignore will stop files that are not needed to be uploaded
 
 ## Project Links
+
+GitHub: https://github.com/aoifeadair/Big-Bam-Theory-2.0
+
+Jira: https://thebigbamtheory.atlassian.net/jira/software/projects/KAN/list?jql=project+%3D+KAN+ORDER+BY+cf%5B10019%5D+ASC
+
+OneNote: https://atlantictu-my.sharepoint.com/personal/g00463278_atu_ie/_layouts/15/Doc.aspx?sourcedoc={bcd4274a-e7ce-4087-bd5a-5fe22ece4570}&action=edit&wd=target%28The%20Big%20B-A-M%20Theory.one%7C28bbb621-cefe-43bf-8478-9924c6aff5d9%2FBig%20B-A-M%20Theory%20%5C%29%7Ca050df9b-caa4-43cb-a385-e580642daf09%2F%29&wdorigin=NavigationUrl
 
 ## Project Aim
 
