@@ -118,7 +118,7 @@ OneNote: https://atlantictu-my.sharepoint.com/personal/g00463278_atu_ie/_layouts
 
 ## Project Aim
 
-Our aim is to make a safe and fun dating website for our college that does not have all the extras that apps like Tinder have while also making it special in its own ways. We want to make sure it works as it should from sign up to messages and games.
+Our aim is to make a safe and fun dating website for our college that does not have all the extras that apps like Tinder have while also making it special in its own ways. We want to make sure people can match and play eachother in a game of tic tac toe to have an icebreaker or something to talk about. We want to make sure it works as it should from sign up to messages and games.
 
 
 
