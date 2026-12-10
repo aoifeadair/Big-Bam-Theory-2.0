@@ -71,12 +71,30 @@ You will need to get the file from the github repository, open it, go into the s
 
 ## Build Instructions
 
-We used HTML, CSS, Javascript, MySql and supabase to make our website.
+We used HTML, CSS, JavaScript, PostgreSQL and Supabase to make our website.
 
 ## Testing
 
-The main parts that needed to be tested where code to make sure all functions as it is supposed to.
+Throughout the project we carried out manual testing to make sure that the design and functionality of our website worked as it was supposed to.
 
+The main parts of the website that needed to be tested were:
+
+- Homepage and CSS design.
+- Sign up, login and logout.
+- Navigation between the different pages.
+- Discover page and matching system.
+- Creating profiles and uploading profile pictures.
+- Sending and receiving messages.
+- Tic-Tac-Toe game.
+- Block button prototype.
+- About Us and Contact pages.
+- Connection to the Supabase database.
+
+We also carried out regression testing throughout the project to make sure that any new code or changes made to the website did not affect any of the previously working code.
+
+All of our testing is documented in the tests folder, which contains 10 separate testing files. These files explain what was being tested, what files were involved, any errors that were found, how they were fixed and the results after retesting.
+
+[View our testing documentation](tests/)
 
 ## Repository Structure
 
