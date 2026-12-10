@@ -6,9 +6,9 @@ I created a game button that came up with a pop up asking player 1 to go to tic 
 
 ## Files to be Tested
 
-tictaktoetest.html
+play-button.html
 
-blocktest.html
+block-button-demo.html
 
 ## Test
 
