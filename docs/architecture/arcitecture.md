@@ -90,3 +90,21 @@ docs/
 README.md 
 
 .gitignore 
+
+
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[User] --> B[Web Browser]
+    B --> C[HTML CSS and JavaScript]
+    C <--> D[Supabase]
+    D <--> E[PostgreSQL Database]
+    D <--> F[Authentication]
+    D <--> G[Profile Picture Storage]
+    E --> H[Student Profiles]
+    E --> I[Matches]
+    E --> J[Messages]
+    E --> K[Tic-Tac-Toe]
+```
+
