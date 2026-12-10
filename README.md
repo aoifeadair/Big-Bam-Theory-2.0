@@ -1,6 +1,6 @@
 # Big-Bam-Theory-2.0
 
-Project Description
+## Project Description
 
 Our project is going to be working on a website named "X's & O's".
 It is going to be a college dating website where you need a valid college email to log in and once you match with someone there is going to be a link for both people to play a game of tik tac toe before the conversation as an icebreaker while also having a block and report button with the basic chat structure.
@@ -33,7 +33,7 @@ All the programs and technologies we use will be placed here as we progress.
 
 We have used HTML, CSS and JavaScript as the frontend to make it so people can interact with our website through whatever web browser they use while we used supabase to take care of all of the beackend services such as accounts, profiles, matches and messages.
 
-##Team Members and Roles
+## Team Members and Roles
 
 Aoife Adair, Scrum master,
 Marvie Milford, Project Manager,
