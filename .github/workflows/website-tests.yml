@@ -1,0 +1,38 @@
+name: Website Testing
+
+# Run tests when code is pushed or a pull request is made
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download our website code
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # Set up JavaScript
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # Check that our homepage exists
+      - name: Check homepage
+        run: test -f src/index.html
+
+      # Check JavaScript files for syntax errors
+      - name: Check JavaScript
+        run: find src -name "*.js" -print0 | xargs -0 -r -n 1 node --check
+
+      - name: Run unit tests
+        run: node --test tests/email.test.cjs
