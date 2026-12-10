@@ -10,7 +10,7 @@ create-profile.html
 
 matches.html
 
-tictactoetest.html
+play-button.html
 
 styles.css
 
